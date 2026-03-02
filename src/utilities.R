@@ -4,7 +4,7 @@ prepEnv <- function() {
                  "apeglm","org.Hs.eg.db", "DOSE", "AnnotationHub", "ensembldb",
                  "biomaRt", "zeallot", "ggforce","RColorBrewer","ComplexHeatmap",
                  "glue","tools","argparse", "RNAseqQC", "EnhancedVolcano",
-                 "gridExtra","UpSetR","factoextra","reshape2", "eulerr")
+                 "gridExtra","UpSetR","factoextra","reshape2", "eulerr","circlize")
   
   invisible(lapply(libraries, function(pkg) {
     suppressPackageStartupMessages(library(pkg, character.only = TRUE))

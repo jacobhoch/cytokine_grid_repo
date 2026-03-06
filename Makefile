@@ -102,7 +102,10 @@ fig/sfigs/IL4_DEG_venn.pdf: fig/TBinfection/IFNb_DEG_venn.pdf
 		make $<; \
 	fi
 
-sfigs: fig/sfigs/cluster_by_cytokine_DEGs.pdf fig/sfigs/IL4_DEG_venn.pdf
+fig/sfigs/waffle_IFNb_IL4.pdf: src/waffle_plot.R $(grid1_de)
+	Rscript $< -f $(GRID1_STEM) -a "IFNb" -b "IL4"
+
+sfigs: fig/sfigs/cluster_by_cytokine_DEGs.pdf fig/sfigs/IL4_DEG_venn.pdf fig/sfigs/waffle_IFNb_IL4.pdf
 
 ### MISC ####
 

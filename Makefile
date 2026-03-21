@@ -52,21 +52,25 @@ DE := $(foreach n, $(ALL_STEMS), $(addprefix data/DE_results/, $(addprefix $n, _
 DE_dds: $(DE)
 
 ### FIGURES 1 & 2 CYTO GRID ###
+fig/cytokine_grid/indep_DEG_grid.pdf: src/generateDEGgrid.R $(grid1_de)
+	Rscript $< -f $(GRID1_STEM)
+
+data/PLSDA/model.txt: src/classifier.py data/normalized_counts/$(GRID1_STEM).csv
+	python3 $< -f data/normalized_counts/$(GRID1_STEM)_ninedonor.csv
+
+
 fig/cytokine_grid/correlation_heatmap.pdf: src/grid_correlation.R data/DE_results/$(GRID1_STEM)_list.Rds
 	Rscript $< -d $(word 2, $^)
 
 fig/cytokine_grid/grid_PCA.pdf: src/grid_PCA.R data/DE_results/$(GRID1_STEM)_list.Rds
 	Rscript $< -d $(word 2, $^)
 
-fig/cytokine_grid/indep_DEG_grid.pdf: src/generateDEGgrid.R $(grid1_de)
-	Rscript $< -f $(GRID1_STEM)
-
 fig/cytokine_grid/heatmap_IL4_DEGs_wIFNb.pdf: src/IL4_DEGs_heatmap.R data/DE_results/$(GRID1_STEM)_list.Rds  $(grid1_de)
 	Rscript $< -f $(GRID1_STEM)
 
-fig1: fig/cytokine_grid/correlation_heatmap.pdf fig/cytokine_grid/grid_PCA.pdf
+fig1: fig/cytokine_grid/correlation_heatmap.pdf fig/cytokine_grid/indep_DEG_grid.pdf
 
-fig2: fig/cytokine_grid/indep_DEG_grid.pdf fig/cytokine_grid/heatmap_IL4_DEGs_wIFNb.pdf
+fig2: fig/cytokine_grid/correlation_heatmap.pdf fig/cytokine_grid/grid_PCA.pdf fig/cytokine_grid/heatmap_IL4_DEGs_wIFNb.pdf
 
 ### FIGURE 3 TIME CONCENTRATION ###
 

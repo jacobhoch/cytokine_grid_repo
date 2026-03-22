@@ -4,10 +4,10 @@ This repo contains data and code to recreate cytokine grid analysis
 ## Requirements
 Python requirements can be installed using:
 ```bash
-pip install -r requirements_python.txt
+pip install -r src/requirements_python.txt
 ```
 
-R requirements are located in `requirements_R.txt`
+R requirements are located in `src/requirements_R.txt`
 
 ## Structure
 Raw gene expression data lives in `data/raw_counts`. Normalized counts live in `data/normalized_counts`. Outputs from differential expression analysis lives in `data/DE_results/{experiment name}` and is organzed by comparison. Code lives in `src`.
@@ -18,7 +18,7 @@ Figures, tables, and intermediates have `make` targets when positioned at the to
 
 Normalized counts (as .csv files)
 ```bash
-make normalied_counts
+make normalized_counts
 ```
 Differential expression tables
 ```bash

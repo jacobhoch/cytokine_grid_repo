@@ -14,26 +14,26 @@ TB_INPUTS := $(foreach n, data/raw_counts/$(TB_STEM)/*.rds, $n)
 TB_CSVS := $(foreach n, data/raw_counts/$(TB_STEM)/*.csv, $n)
 
 ### COMBINE ZUMIS OUTPUTS ###
-data/raw_dds/$(GRID1_STEM).Rds: src/loadData.R $(GRID1_INPUTS) $(GRID1_CSVS)
+data/raw_dds/$(GRID1_STEM).Rds: src/proc/loadData.R $(GRID1_INPUTS) $(GRID1_CSVS)
 	Rscript $< -i $(GRID1_INPUTS) -m $(GRID1_CSVS) -s $(GRID1_STEM) -d Donor Stim 
 
-data/raw_dds/$(GRID2_STEM).Rds: src/loadData.R $(GRID2_INPUTS) $(GRID2_CSVS)
+data/raw_dds/$(GRID2_STEM).Rds: src/proc/loadData.R $(GRID2_INPUTS) $(GRID2_CSVS)
 	Rscript $< -i $(GRID2_INPUTS) -m $(GRID2_CSVS) -s $(GRID2_STEM) -d Donor Stim
 
-data/raw_dds/$(TB_STEM).Rds: src/loadData.R $(TB_INPUTS) $(TB_CSVS)
+data/raw_dds/$(TB_STEM).Rds: src/proc/loadData.R $(TB_INPUTS) $(TB_CSVS)
 	Rscript $< -i $(TB_INPUTS) -m $(TB_CSVS) -s $(TB_STEM) -d Donor Stim
 
 raw := $(foreach n, $(ALL_STEMS), $(addprefix data/raw_dds/, $(addprefix $n, .Rds)))
 raw_dds: $(raw)
 
 ### RUN QC AND COLLAPSE TECHNICAL REPLICATES ###
-data/clean_dds/241120_primeseq.Rds: src/runQC.R data/raw_dds/241120_primeseq.Rds
+data/clean_dds/241120_primeseq.Rds: src/proc/runQC.R data/raw_dds/241120_primeseq.Rds
 	Rscript $< -i $(word 2, $^) -r data/241120_primeseq_remove.txt
 
-data/clean_dds/240722_primeseq.Rds: src/runQC.R data/raw_dds/240722_primeseq.Rds
+data/clean_dds/240722_primeseq.Rds: src/proc/runQC.R data/raw_dds/240722_primeseq.Rds
 	Rscript $< -i $(word 2, $^) -r data/240722_primeseq_remove.txt #sample I messed up
 
-data/clean_dds/250201_TBinfection.Rds: src/runQC.R data/raw_dds/250201_TBinfection.Rds
+data/clean_dds/250201_TBinfection.Rds: src/proc/runQC.R data/raw_dds/250201_TBinfection.Rds
 	Rscript $< -i $(word 2, $^) -r data/250201_TBinfection_remove.txt
 
 clean := $(foreach n, $(ALL_STEMS), $(addprefix data/clean_dds/, $(addprefix $n, .Rds)))
@@ -61,7 +61,7 @@ counts := $(foreach n, $(ALL_STEMS), $(addprefix data/normalized_counts/, $(addp
 normalized_counts: $(counts)
 
 ### RUN DESEQ2 AND GENERATE DEG LISTS ###
-data/DE_results/%_list.Rds: src/runDE.R data/clean_dds/%.Rds data/comparisons/comparisons_%.txt
+data/DE_results/%_list.Rds: src/proc/runDE.R data/clean_dds/%.Rds data/comparisons/comparisons_%.txt
 	Rscript $< -i $(word 2, $^) -c $(word 3, $^)
 
 grid1_de := $(foreach n, $(shell cat data/comparisons/comparisons_$(GRID1_STEM).txt), $(addprefix data/DE_results/$(GRID1_STEM)/, $(addsuffix _full.csv, $n)))
@@ -73,20 +73,20 @@ DE := $(foreach n, $(ALL_STEMS), $(addprefix data/DE_results/, $(addprefix $n, _
 DE_dds: $(DE)
 
 ### FIGURES 1 & 2 CYTO GRID ###
-fig/cytokine_grid/indep_DEG_grid.pdf: src/generateDEGgrid.R $(grid1_de)
+fig/cytokine_grid/indep_DEG_grid.pdf: src/cyto_grid/generateDEGgrid.R $(grid1_de)
 	Rscript $< -f $(GRID1_STEM)
 
 data/PLSDA/model.txt: src/PLSDA.py data/normalized_counts/$(GRID1_STEM).csv
 	python3 $< -f $(word 2, $^)
 
 
-fig/cytokine_grid/correlation_heatmap.pdf: src/grid_correlation.R data/DE_results/$(GRID1_STEM)_list.Rds
+fig/cytokine_grid/correlation_heatmap.pdf: src/cyto_grid/grid_correlation.R data/DE_results/$(GRID1_STEM)_list.Rds
 	Rscript $< -d $(word 2, $^)
 
-fig/cytokine_grid/grid_PCA.pdf: src/grid_PCA.R data/DE_results/$(GRID1_STEM)_list.Rds
+fig/cytokine_grid/grid_PCA.pdf: src/cyto_grid/grid_PCA.R data/DE_results/$(GRID1_STEM)_list.Rds
 	Rscript $< -d $(word 2, $^)
 
-fig/cytokine_grid/heatmap_IL4_DEGs_wIFNb.pdf: src/IL4_DEGs_heatmap.R data/DE_results/$(GRID1_STEM)_list.Rds  $(grid1_de)
+fig/cytokine_grid/heatmap_IL4_DEGs_wIFNb.pdf: src/cyto_grid/IL4_DEGs_heatmap.R data/DE_results/$(GRID1_STEM)_list.Rds  $(grid1_de)
 	Rscript $< -f $(GRID1_STEM)
 
 fig1: fig/cytokine_grid/correlation_heatmap.pdf fig/cytokine_grid/indep_DEG_grid.pdf
@@ -95,20 +95,20 @@ fig2: fig/cytokine_grid/correlation_heatmap.pdf fig/cytokine_grid/grid_PCA.pdf f
 
 ### FIGURE 3 TIME CONCENTRATION ###
 
-fig/time_conc/IFNb_high_DEGs_clustering.pdf: src/timecourse_clustering.R data/DE_results/$(GRID2_STEM)_list.Rds $(grid2_de)
+fig/time_conc/IFNb_high_DEGs_clustering.pdf: src/time_conc/timecourse_clustering.R data/DE_results/$(GRID2_STEM)_list.Rds $(grid2_de)
 	Rscript $< -f $(GRID2_STEM)
 
-fig/time_conc/IL4_DEGs_IFNb_conds.pdf: src/timeconc_heatmap.R data/DE_results/$(GRID2_STEM)_list.Rds $(grid2_de)
+fig/time_conc/IL4_DEGs_IFNb_conds.pdf: src/time_conc/timeconc_heatmap.R data/DE_results/$(GRID2_STEM)_list.Rds $(grid2_de)
 	Rscript $< -f $(GRID2_STEM)
 
 fig3: fig/time_conc/IFNb_high_DEGs_clustering.pdf fig/time_conc/IL4_DEGs_IFNb_conds.pdf
 
 ### FIGURE 5 TB INFECTION ###
 
-fig/TBinfection/IL4_DEGs_heatmap.pdf: src/TBinfection_DEGclustering.R data/DE_results/$(TB_STEM)_list.Rds $(tb_de)
+fig/TBinfection/IL4_DEGs_heatmap.pdf: src/tb_infect/TBinfection_DEGclustering.R data/DE_results/$(TB_STEM)_list.Rds $(tb_de)
 	Rscript $< -f $(TB_STEM)
 
-fig/TBinfection/IFNb_DEG_venn.pdf: src/venns.R $(tb_de)
+fig/TBinfection/IFNb_DEG_venn.pdf: src/tb_infect/venns.R $(tb_de)
 	Rscript $< -f $(TB_STEM) -u $(GRID1_STEM)
 
 fig5: fig/TBinfection/IL4_DEGs_heatmap.pdf fig/TBinfection/IFNb_DEG_venn.pdf
@@ -118,7 +118,7 @@ fig: fig1 fig2 fig3 fig5
 
 ### SUPPLEMENTARY FIGURES ###
 
-fig/sfigs/cluster_by_cytokine_DEGs.pdf: src/heatmap_clustering.R data/DE_results/$(GRID1_STEM)_list.Rds $(grid1_de)
+fig/sfigs/cluster_by_cytokine_DEGs.pdf: src/sfigs/heatmap_clustering.R data/DE_results/$(GRID1_STEM)_list.Rds $(grid1_de)
 	Rscript $< -s $(GRID1_STEM)
 
 fig/sfigs/IL4_DEG_venn.pdf: fig/TBinfection/IFNb_DEG_venn.pdf
@@ -127,7 +127,7 @@ fig/sfigs/IL4_DEG_venn.pdf: fig/TBinfection/IFNb_DEG_venn.pdf
 		make $<; \
 	fi
 
-fig/sfigs/waffle_IFNb_IL4.pdf: src/waffle_plot.R $(grid1_de)
+fig/sfigs/waffle_IFNb_IL4.pdf: src/sfigs/waffle_plot.R $(grid1_de)
 	Rscript $< -f $(GRID1_STEM) -a "IFNb" -b "IL4"
 
 sfigs: fig/sfigs/cluster_by_cytokine_DEGs.pdf fig/sfigs/IL4_DEG_venn.pdf fig/sfigs/waffle_IFNb_IL4.pdf
@@ -135,5 +135,5 @@ sfigs: fig/sfigs/cluster_by_cytokine_DEGs.pdf fig/sfigs/IL4_DEG_venn.pdf fig/sfi
 ### MISC ####
 
 # truth tables
-fig/241120_primeseq_truthtable: src/DEGtruthtables.R data/DE_results/241120_primeseq/*_full.csv
+fig/241120_primeseq_truthtable: src/sfigs/DEGtruthtables.R data/DE_results/241120_primeseq/*_full.csv
 	Rscript $< -s "241120_primeseq" -a "IFNb" -b "IL4"

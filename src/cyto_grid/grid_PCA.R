@@ -36,13 +36,20 @@ group <- if (length(intgroup) > 1) {
 
 # assemble the data for the plot
 #barplot(percentVar[1:10], xlab="component", ylab="percent variance")
-pcsToUse <- 1:3
+pcsToUse <- 1:10
 pcs <- paste0("PC", pcsToUse)
 pcaData <- data.frame(V1=pca$x[,pcsToUse[1]],
                       V2=pca$x[,pcsToUse[2]],
                       V3=pca$x[,pcsToUse[3]],
+                      V4=pca$x[,pcsToUse[4]],
+                      V5=pca$x[,pcsToUse[5]],
+                      V6=pca$x[,pcsToUse[6]],
+                      V7=pca$x[,pcsToUse[7]],
+                      V8=pca$x[,pcsToUse[8]],
+                      V9=pca$x[,pcsToUse[9]],
+                      V10=pca$x[,pcsToUse[10]],
                       group=group, name=colnames(vsd), colData(vsd))
-colnames(pcaData)[1:3] <- pcs
+colnames(pcaData)[1:10] <- pcs
 attr(pcaData, "percentVar") <- percentVar[pcsToUse]
 
 percentVar <- round(100 * attr(pcaData, "percentVar"))
@@ -74,6 +81,7 @@ ggplot(pcaData) +
   guides(color = guide_legend(override.aes = list(size = 5))) +
   guides(fill = guide_legend(override.aes = list(linetype = rep(1,7)))) +
   xlab(paste0("PC1: ",percentVar[1],"% variance")) +
-  ylab(paste0("PC2: ",percentVar[2],"% variance")) +
+  ylab(paste0("PC2: ",percentVar[3],"% variance")) +
   theme(legend.position = "none")
 dev.off()
+

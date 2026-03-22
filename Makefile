@@ -39,6 +39,27 @@ data/clean_dds/250201_TBinfection.Rds: src/runQC.R data/raw_dds/250201_TBinfecti
 clean := $(foreach n, $(ALL_STEMS), $(addprefix data/clean_dds/, $(addprefix $n, .Rds)))
 clean_dds: $(clean)
 
+data/normalized_counts/$(GRID1_STEM): data/clean_dds/$(GRID1_STEM).Rds
+	@if test -f $@; then :; else\
+		rm -f $<; \
+		make $<; \
+	fi
+
+data/normalized_counts/$(GRID2_STEM): data/clean_dds/$(GRID2_STEM).Rds
+	@if test -f $@; then :; else\
+		rm -f $<; \
+		make $<; \
+	fi
+
+data/normalized_counts/$(TB_STEM): data/clean_dds/$(TB_STEM).Rds
+	@if test -f $@; then :; else\
+		rm -f $<; \
+		make $<; \
+	fi
+
+counts := $(foreach n, $(ALL_STEMS), $(addprefix data/normalized_counts/, $(addprefix $n, .csv)))
+normalized_counts: $(counts)
+
 ### RUN DESEQ2 AND GENERATE DEG LISTS ###
 data/DE_results/%_list.Rds: src/runDE.R data/clean_dds/%.Rds data/comparisons/comparisons_%.txt
 	Rscript $< -i $(word 2, $^) -c $(word 3, $^)
@@ -55,7 +76,7 @@ DE_dds: $(DE)
 fig/cytokine_grid/indep_DEG_grid.pdf: src/generateDEGgrid.R $(grid1_de)
 	Rscript $< -f $(GRID1_STEM)
 
-data/PLSDA/model.txt: src/classifier.py data/normalized_counts/$(GRID1_STEM)_ninedonor.csv
+data/PLSDA/model.txt: src/PLSDA.py data/normalized_counts/$(GRID1_STEM).csv
 	python3 $< -f $(word 2, $^)
 
 

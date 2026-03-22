@@ -7,7 +7,7 @@ Python requirements can be installed using:
 pip install -r requirements_python.txt
 ```
 
-R requirements are located in 'requirements_R.txt'
+R requirements are located in `requirements_R.txt`
 
 ## Structure
 Raw gene expression data lives in 'data/raw_counts'. Normalized counts live in 'data/normalized_counts'. Outputs from differential expression analysis lives in 'data/DE_results/{experiment name}' and is organzed by comparison. Code lives in 'src'.

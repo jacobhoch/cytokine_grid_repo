@@ -15,21 +15,24 @@ Raw gene expression data lives in 'data/raw_counts'. Normalized counts live in '
 ## Usage
 Figures, tables, and intermediates have 'make' targets when positioned at the top-level directory. Remake the each output using the following commands:
 
+
 Normalized counts (as .csv files)
-'''bash
+
 make normalized_counts
-'''
+```bash
+make normalied_counts
+```
 Differential expression tables
-'''bash
+```bash
 make DE_tables
-'''
+```
 All main figures
-'''bash
+```bash
 make fig
-'''
+```
 All supplementary figures
-'''bash
+```bash
 make sfigs
-'''
+```
 
 contact: jacobhoc@mit.edu

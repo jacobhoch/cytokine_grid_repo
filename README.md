@@ -3,9 +3,9 @@ This repo contains data and code to recreate cytokine grid analysis
 
 ## Requirements
 Python requirements can be installed using:
-'''bash
+```bash
 pip install -r requirements_python.txt
-'''
+```
 
 R requirements are located in 'requirements_R.txt'
 
@@ -17,8 +17,6 @@ Figures, tables, and intermediates have 'make' targets when positioned at the to
 
 
 Normalized counts (as .csv files)
-
-make normalized_counts
 ```bash
 make normalied_counts
 ```
@@ -26,12 +24,9 @@ Differential expression tables
 ```bash
 make DE_tables
 ```
-All main figures
+All main figures or supplementary figures
 ```bash
 make fig
-```
-All supplementary figures
-```bash
 make sfigs
 ```
 

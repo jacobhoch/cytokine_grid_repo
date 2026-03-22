@@ -55,8 +55,8 @@ DE_dds: $(DE)
 fig/cytokine_grid/indep_DEG_grid.pdf: src/generateDEGgrid.R $(grid1_de)
 	Rscript $< -f $(GRID1_STEM)
 
-data/PLSDA/model.txt: src/classifier.py data/normalized_counts/$(GRID1_STEM).csv
-	python3 $< -f data/normalized_counts/$(GRID1_STEM)_ninedonor.csv
+data/PLSDA/model.txt: src/classifier.py data/normalized_counts/$(GRID1_STEM)_ninedonor.csv
+	python3 $< -f $(word 2, $^)
 
 
 fig/cytokine_grid/correlation_heatmap.pdf: src/grid_correlation.R data/DE_results/$(GRID1_STEM)_list.Rds

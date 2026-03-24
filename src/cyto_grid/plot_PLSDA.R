@@ -5,14 +5,18 @@ parser <- ArgumentParser(description="file i/o for oading counts data")
 parser$add_argument('-m', '--model', type='character', nargs=1, help='model to use')
 
 args        <- parser$parse_args()
-model       <- readtxt(args$m)
+model       <- args$m
 cytokines <- getCytokines()
 
-models <- c("cyto2only","cyto1only_cyto2only","cyto2only_bothcytos","all_single_data")
-model <- models[4]
 repol_data <- read.csv(file=glue("./data/PLSDA/repol_predictions_{model}.csv"),
                        row.names=1)
 
+cond_info <- setNames(as.data.frame(str_split_i(rownames(repol_data), ":", i=2)),"condition")
+repol_data <- cbind(repol_data, cond_info)
+repol_data_summary <- aggregate(x = repol_data[,!(names(repol_data) %in% "condition")],
+                                by = cond_info, FUN=mean)
+write.csv(repol_data_summary, glue("./data/PLSDA/repol_predictions_summary.csv"))
+  
 cytoA_grid <- data.frame(matrix(nrow = length(cytokines), ncol = length(cytokines)),
                          row.names = cytokines)
 colnames(cytoA_grid) <- cytokines
@@ -31,11 +35,11 @@ for (i in 1:length(conditions)){
   
   cytoA_grid[cyto_A, cyto_B] <- mean(repol_data[grepl(conditions[i],rownames(repol_data)),
                                                 cyto_A])
-cytoB_grid[cyto_A, cyto_B] <- mean(repol_data[grepl(conditions[i],rownames(repol_data)),
+  cytoB_grid[cyto_A, cyto_B] <- mean(repol_data[grepl(conditions[i],rownames(repol_data)),
                                               cyto_B])
 }
 
-col_fun1 = colorRamp2((1:9)/9, brewer.pal(9, "BuPu"))
+col_fun1 = colorRamp2((1:9)/9, brewer.pal(9, "OrRd"))
 
 pdf(file=glue("./fig/cytokine_grid/PLSDA_predict_grid.pdf"),
     width = 7, height = 5)
@@ -68,3 +72,4 @@ ht <- Heatmap(as.matrix(cytoA_grid), col=col_fun1, rect_gp = gpar(col = "black",
                                           legend_width=unit(1,'cm')))
 draw(ht, background = "transparent")
 dev.off()
+

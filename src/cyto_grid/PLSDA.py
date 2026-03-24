@@ -5,12 +5,13 @@ def parse_label(sample_name):
     return donor, cyto1, cyto2
 
 def generate_predictions(X, metadata, mask,
-	train_donors=["A","B","H","I"], test_donors=["C","G"]):
+	train_donors=["A","B","C","G","H","I"], # training on all donors by default
+    test_donors=["A","B","C","G","H","I"]): # training data is not present in repol data
     
     # separate train, test, and repol data
     single_train_mask = mask & metadata["donor"].isin(train_donors)
     single_test_mask = mask & metadata["donor"].isin(test_donors)
-    repol_mask = ~mask
+    repol_mask = ~mask # training data is not present in repol data
 
     # training data
     X_train_single = X.loc[single_train_mask]
@@ -35,7 +36,7 @@ def generate_predictions(X, metadata, mask,
     
     # PLSDA
     plsda = PLSRegression(
-        n_components=5,
+        n_components=7,
         scale=False,
         max_iter=2000
     )
@@ -109,7 +110,3 @@ for i in range(len(training_masks)):
     test_results.to_csv(f"data/PLSDA/single_stim_predictions_{names[i]}.csv")
     repol_results.to_csv(f"data/PLSDA/repol_predictions_{names[i]}.csv")
 
-best_model = names[accuracies.index(max(accuracies))]
-print(f"\nmost accurate model: {best_model}")
-with open("data/PLSDA/model.txt", "w") as file:
-    file.write(best_model)

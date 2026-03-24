@@ -76,11 +76,11 @@ DE_dds: $(DE)
 fig/cytokine_grid/indep_DEG_grid.pdf: src/cyto_grid/generateDEGgrid.R $(grid1_de)
 	Rscript $< -f $(GRID1_STEM)
 
-data/PLSDA/model.txt: src/cyto_grid/PLSDA.py data/normalized_counts/$(GRID1_STEM).csv
+data/PLSDA/repol_predictions_all_single_data.csv: src/cyto_grid/PLSDA.py data/normalized_counts/$(GRID1_STEM).csv
 	python3 $< -f $(word 2, $^)
 
-fig/cytokine_grid/PLSDA_predict_grid.pdf: src/cyto_grid/plot_PLSDA.R data/PLSDA/model.txt
-	Rscript $< -m $(word 2, $^)
+fig/cytokine_grid/PLSDA_predict_grid.pdf: src/cyto_grid/plot_PLSDA.R data/PLSDA/repol_predictions_all_single_data.csv
+	Rscript $< -m "all_single_data"
 
 fig/cytokine_grid/correlation_heatmap.pdf: src/cyto_grid/grid_correlation.R data/DE_results/$(GRID1_STEM)_list.Rds
 	Rscript $< -d $(word 2, $^)

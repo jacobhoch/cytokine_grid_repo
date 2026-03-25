@@ -5,7 +5,7 @@ prepEnv <- function() {
                  "biomaRt", "zeallot", "ggforce","RColorBrewer","ComplexHeatmap",
                  "glue","tools","argparse", "RNAseqQC", "EnhancedVolcano",
                  "gridExtra","UpSetR","factoextra","reshape2", "eulerr",
-                 "circlize","waffle")
+                 "circlize","waffle", "cowplot")
   
   invisible(lapply(libraries, function(pkg) {
     suppressPackageStartupMessages(library(pkg, character.only = TRUE))

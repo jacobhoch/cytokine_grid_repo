@@ -132,7 +132,13 @@ fig/sfigs/IL4_DEG_venn.pdf: fig/TBinfection/IFNb_DEG_venn.pdf
 fig/sfigs/waffle_IFNb_IL4.pdf: src/sfigs/waffle_plot.R $(grid1_de)
 	Rscript $< -f $(GRID1_STEM) -a "IFNb" -b "IL4"
 
-sfigs: fig/sfigs/cluster_by_cytokine_DEGs.pdf fig/sfigs/IL4_DEG_venn.pdf fig/sfigs/waffle_IFNb_IL4.pdf
+fig/sfigs/PLSDA_grid_by_cyto.pdf: fig/cytokine_grid/PLSDA_predict_grid.pdf
+	@if test -f $@; then :; else\
+		rm -f $<; \
+		make $<; \
+	fi
+
+sfigs: fig/sfigs/cluster_by_cytokine_DEGs.pdf fig/sfigs/IL4_DEG_venn.pdf fig/sfigs/waffle_IFNb_IL4.pdf fig/sfigs/PLSDA_grid_by_cyto.pdf
 
 ### MISC ####
 

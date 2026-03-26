@@ -139,7 +139,7 @@ for (i in cytokines) {
   
   # venn diagram
   cyto_DEGs <- readtxt(file=glue("./data/DE_results/241120_primeseq/none_{i}_vs_none_none_up.txt"))
-  plsda_genes <- cyto_gene_df$gene[cyto_gene_df$PLSDA_rank[1:length(cyto_DEGs)]]
+  plsda_genes <- cyto_gene_df$gene[cyto_gene_df$PLSDA_rank[1:length(cyto_DEGs) + 1]]
   venn_df <- list(cyto_DEGs, plsda_genes)
   names(venn_df) <- c(glue("{i}\nDEGs"), glue("{i}\nhigh coef"))
   

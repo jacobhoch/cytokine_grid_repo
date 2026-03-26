@@ -144,7 +144,7 @@ fig/sfigs/IL4_DEG_venn.pdf: fig/TBinfection/IFNb_DEG_venn.pdf
 fig/sfigs/waffle_IFNb_IL4.pdf: src/sfigs/waffle_plot.R $(grid1_de)
 	Rscript $< -f $(GRID1_STEM) -a "IFNb" -b "IL4"
 
-fig/sfigs/PLSDA_grid_by_cyto.pdf: fig/cytokine_grid/PLSDA_predict_grid.pdf
+fig/sfigs/PLSDA_allpredict.pdf: fig/cytokine_grid/PLSDA_predict_grid.pdf
 	@if test -f $@; then :; else\
 		rm -f $<; \
 		make $<; \
@@ -162,7 +162,7 @@ fig/sfigs/gene_coef_DE_venn.pdf: fig/cytokine_grid/PLSDA_predict_grid.pdf
 		make $<; \
 	fi
 
-sfigs: fig/sfigs/cluster_by_cytokine_DEGs.pdf fig/sfigs/IL4_DEG_venn.pdf fig/sfigs/waffle_IFNb_IL4.pdf fig/sfigs/PLSDA_grid_by_cyto.pdf fig/sfigs/gene_coef_LFC_correlation.pdf fig/sfigs/gene_coef_DE_venn.pdf
+sfigs: fig/sfigs/cluster_by_cytokine_DEGs.pdf fig/sfigs/IL4_DEG_venn.pdf fig/sfigs/waffle_IFNb_IL4.pdf fig/sfigs/PLSDA_allpredict.pdf fig/sfigs/gene_coef_LFC_correlation.pdf fig/sfigs/gene_coef_DE_venn.pdf
 
 ### MISC ####
 

@@ -2,16 +2,18 @@ source("./src/utilities.R")
 prepEnv()
 
 parser <- ArgumentParser(description="file i/o for oading counts data")
-parser$add_argument('-m', '--model', type='character', nargs=1, help='model to use')
+parser$add_argument('-p', '--predictions_file', type='character', nargs=1, help='PLSDA predictions')
+parser$add_argument('-g', '--genes_file', type='character', nargs=1, help='genes by PLSDA loadings')
 
-args        <- parser$parse_args()
-model       <- args$m
+args            <- parser$parse_args()
+pred_file       <- args$p
+gene_file       <- args$g
+
 cytokines <- getCytokines()
 cyto_colors <- getCytoColors()
 
 # collect PLS-DA values
-repol_data <- read.csv(file=glue("./data/PLSDA/repol_predictions_{model}.csv"),
-                       row.names=1)
+repol_data <- read.csv(file=pred_file, row.names=1)
 
 # split by condition and combine to create summary table
 cond_info <- setNames(as.data.frame(str_split_i(rownames(repol_data), ":", i=2)),"condition")
@@ -111,3 +113,46 @@ pdf(file=glue("./fig/sfigs/PLSDA_allpredict.pdf"),
     width = 10, height = 6)
 plot_grid(plotlist = ht_list[-7], rel_widths = c(1.2, 1, 1))
 dev.off()
+
+### plotting top marker genes by rank
+gene_df <- read.csv(file=gene_file)
+names(gene_df)[1] <- "PLSDA_rank"
+
+p <- list()
+q <- list()
+for (i in cytokines) {
+  cyto_gene_df <- gene_df[gene_df$cytokine == i & gene_df$direction == "positive",]
+  
+  cyto_DEG_df <- read.csv(file=glue("./data/DE_results/241120_primeseq/none_{i}_vs_none_none_full.csv"))
+  cyto_DEG_df$DEG_rank <- rank(-cyto_DEG_df$log2FoldChange)
+  cyto_DEG_df <- cyto_DEG_df[cyto_DEG_df$X %in% cyto_gene_df$gene,]
+  
+  merged_df <- merge(cyto_gene_df[cyto_gene_df$PLSDA_rank < 200,],
+                     cyto_DEG_df, by.x = "gene", by.y = "X")
+  
+  # correlation plot
+  p[[i]] <- ggplot(merged_df, aes(x=coefficient*1000, y=log2FoldChange)) +
+    geom_point(size = 2, col=cyto_colors[[i]]) +
+    theme_classic() +
+    #scale_x_continuous(labels = scales::label_scientific()) +
+    labs(title = i, x = "PLSDA coefficient (1000x)")
+  
+  # venn diagram
+  cyto_DEGs <- readtxt(file=glue("./data/DE_results/241120_primeseq/none_{i}_vs_none_none_up.txt"))
+  plsda_genes <- cyto_gene_df$gene[cyto_gene_df$PLSDA_rank[1:length(cyto_DEGs)]]
+  venn_df <- list(cyto_DEGs, plsda_genes)
+  names(venn_df) <- c(glue("{i}\nDEGs"), glue("{i}\nhigh coef"))
+  
+  q[[i]] <- plot(euler(venn_df), quantities=TRUE,
+                 fill=list(fill=rep(cyto_colors[i],2),alpha=c(0.4, 0.2)),
+                 edges=list(col=rep(cyto_colors[i],2), lwd=4))
+}
+pdf(file="./fig/sfigs/gene_coef_LFC_correlation.pdf", width=5, height=7)
+do.call(grid.arrange, c(p, nrow=3))
+dev.off()
+
+pdf(file="./fig/sfigs/gene_coef_DE_venn.pdf", width=6, height=7)
+do.call(grid.arrange, c(q, nrow=3))
+dev.off()
+
+

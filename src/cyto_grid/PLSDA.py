@@ -4,9 +4,9 @@ def parse_label(sample_name):
     cyto1, cyto2 = stim.split("_")
     return donor, cyto1, cyto2
 
-def generate_predictions(X, metadata, mask,
-	train_donors=["A","B","C","G","H","I"], # training on all donors by default
-    test_donors=["A","B","C","G","H","I"]): # training data is not present in repol data
+def generate_predictions(X, metadata, mask, return_repol=False,
+	train_donors=["A","B","H","I"],
+    test_donors=["C","G"]):
     
     # separate train, test, and repol data
     single_train_mask = mask & metadata["donor"].isin(train_donors)
@@ -55,12 +55,54 @@ def generate_predictions(X, metadata, mask,
     #print(f"Actual Categories:   {list(y_test_single)}")
     #print(f"Predicted Categories: {y_pred_single}")
     
-    # apply to repolarizaiton data
-    Y_pred_repol_matrix = plsda.predict(X_repol_scaled)
-    repol_predictions = pd.DataFrame(Y_pred_repol_matrix, columns=Y_train_single_matrix.columns,
-                                      index = metadata_repol.index)
+    if return_repol == True:
 
-    return single_stim_predictions, repol_predictions, acc
+        # apply to repolarizaiton data
+        Y_pred_repol_matrix = plsda.predict(X_repol_scaled)
+        repol_predictions = pd.DataFrame(Y_pred_repol_matrix, columns=Y_train_single_matrix.columns,
+            index = metadata_repol.index)
+
+        genes = X.columns
+        classes = Y_train_single_matrix.columns
+        coef_gene = plsda.coef_
+
+        coef_df = pd.DataFrame(
+            coef_gene.T,
+            index=genes,
+            columns=classes)
+
+        top_n = 1000
+        top_genes_list = []
+
+        for cyto in classes:
+            coefs = coef_df.loc[:,cyto]
+            top_pos = coefs.sort_values(ascending=False).head(top_n)
+            top_neg = coefs.sort_values(ascending=True).head(top_n)
+
+            df_pos = pd.DataFrame({
+                "cytokine": cyto,
+                "gene": top_pos.index,
+                "coefficient": top_pos.values,
+                "direction": "positive"
+            })
+            df_neg = pd.DataFrame({
+                "cytokine": cyto,
+                "gene": top_neg.index,
+                "coefficient": top_neg.values,
+                "direction": "negative"
+            })
+
+            top_genes_list.append(df_pos)
+            top_genes_list.append(df_neg)
+
+        top_genes_df = pd.concat(top_genes_list)
+
+        return repol_predictions, top_genes_df
+
+    else:
+        return acc
+
+    
 
 import pandas as pd
 import numpy as np
@@ -73,6 +115,8 @@ from sklearn.metrics import accuracy_score
 parser = argparse.ArgumentParser(description='input normalized counts to run PLS-DA')
 parser.add_argument('-f', '--filename', type=str,
                     help='filepath for normalized counts csv')
+parser.add_argument('-m', '--model', type=str,
+                    help='model to use')
 args = parser.parse_args()
 
 # load data
@@ -102,11 +146,16 @@ accuracies = []
 for i in range(len(training_masks)):
     mask = training_masks[i]
 
-    test_results, repol_results, acc = generate_predictions(X, metadata, mask)
+    acc = generate_predictions(X, metadata, mask)
 
     accuracies.append(acc)
     print(f"model: {names[i]},   accuracy: {acc}")
-    
-    test_results.to_csv(f"data/PLSDA/single_stim_predictions_{names[i]}.csv")
-    repol_results.to_csv(f"data/PLSDA/repol_predictions_{names[i]}.csv")
+
+mask = training_masks[names.index(args.model)]
+repol_results, top_genes_df = generate_predictions(X, metadata, mask, return_repol=True,
+    train_donors=["A","B","C","G","H","I"], test_donors=["A","B","C","G","H","I"])
+
+repol_results.to_csv("data/PLSDA/repol_predictions.csv")
+top_genes_df.to_csv("data/PLSDA/top_marker_genes_per_cyto.csv")
+
 

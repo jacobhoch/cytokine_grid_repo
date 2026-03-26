@@ -76,11 +76,23 @@ DE_dds: $(DE)
 fig/cytokine_grid/indep_DEG_grid.pdf: src/cyto_grid/generateDEGgrid.R $(grid1_de)
 	Rscript $< -f $(GRID1_STEM)
 
-data/PLSDA/repol_predictions_all_single_data.csv: src/cyto_grid/PLSDA.py data/normalized_counts/$(GRID1_STEM).csv
-	python3 $< -f $(word 2, $^)
+data/PLSDA/repol_predictions.csv: src/cyto_grid/PLSDA.py data/normalized_counts/$(GRID1_STEM).csv
+	python3 $< -f $(word 2, $^) -m "all_single_data"
 
-fig/cytokine_grid/PLSDA_predict_grid.pdf: src/cyto_grid/plot_PLSDA.R data/PLSDA/repol_predictions_all_single_data.csv
-	Rscript $< -m "all_single_data"
+data/PLSDA/top_marker_genes_per_cyto.csv: data/PLSDA/repol_predictions.csv
+	@if test -f $@; then :; else\
+		rm -f $<; \
+		make $<; \
+	fi
+
+fig/cytokine_grid/PLSDA_predict_grid.pdf: src/cyto_grid/plot_PLSDA.R data/PLSDA/repol_predictions.csv data/PLSDA/top_marker_genes_per_cyto.csv
+	Rscript $< -p $(word 2, $^) -g $(word 3, $^)
+
+data/PLSDA/repol_predictions_summary.csv: fig/cytokine_grid/PLSDA_predict_grid.pdf
+	@if test -f $@; then :; else\
+		rm -f $<; \
+		make $<; \
+	fi
 
 fig/cytokine_grid/correlation_heatmap.pdf: src/cyto_grid/grid_correlation.R data/DE_results/$(GRID1_STEM)_list.Rds
 	Rscript $< -d $(word 2, $^)
@@ -138,7 +150,19 @@ fig/sfigs/PLSDA_grid_by_cyto.pdf: fig/cytokine_grid/PLSDA_predict_grid.pdf
 		make $<; \
 	fi
 
-sfigs: fig/sfigs/cluster_by_cytokine_DEGs.pdf fig/sfigs/IL4_DEG_venn.pdf fig/sfigs/waffle_IFNb_IL4.pdf fig/sfigs/PLSDA_grid_by_cyto.pdf
+fig/sfigs/gene_coef_LFC_correlation.pdf: fig/cytokine_grid/PLSDA_predict_grid.pdf
+	@if test -f $@; then :; else\
+		rm -f $<; \
+		make $<; \
+	fi
+
+fig/sfigs/gene_coef_DE_venn.pdf: fig/cytokine_grid/PLSDA_predict_grid.pdf
+	@if test -f $@; then :; else\
+		rm -f $<; \
+		make $<; \
+	fi
+
+sfigs: fig/sfigs/cluster_by_cytokine_DEGs.pdf fig/sfigs/IL4_DEG_venn.pdf fig/sfigs/waffle_IFNb_IL4.pdf fig/sfigs/PLSDA_grid_by_cyto.pdf fig/sfigs/gene_coef_LFC_correlation.pdf fig/sfigs/gene_coef_DE_venn.pdf
 
 ### MISC ####
 

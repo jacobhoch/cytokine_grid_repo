@@ -15,15 +15,15 @@ assay(vsd) <- limma::removeBatchEffect(assay(vsd), vsd$Donor)
 vsd <- assay(vsd)
 
 # IFNb DEG heatmap -------------------------------------------------------------
-condition_list <- c("none.IFNb_H","none.none")
-donor_list <- c("G\\.","H\\.","I\\.")
+condition_list <- c("none_IFNb.H","none_none")
+donor_list <- c("G:","H:","I:")
 sample_list <- colnames(vsd)[grepl(paste0(condition_list, collapse="|"),
                                    colnames(vsd))]
 sample_list <- sample_list[grepl(paste0(donor_list, collapse="|"), sample_list)]
 
-IFNb24_DEGs <- readtxt(file = glue("./data/DE_results/{filestem}/none.IFNb_H_24_vs_none.none_up.txt"))
-IFNb6_DEGs <- readtxt(file = glue("./data/DE_results/{filestem}/none.IFNb_H_6_vs_none.none_up.txt"))
-IFNb1_DEGs <- readtxt(file = glue("./data/DE_results/{filestem}/none.IFNb_H_1_vs_none.none_up.txt"))
+IFNb24_DEGs <- readtxt(file = glue("./data/DE_results/{filestem}/none_IFNb.H.24_vs_none_none_up.txt"))
+IFNb6_DEGs <- readtxt(file = glue("./data/DE_results/{filestem}/none_IFNb.H.6_vs_none_none_up.txt"))
+IFNb1_DEGs <- readtxt(file = glue("./data/DE_results/{filestem}/none_IFNb.H.1_vs_none_none_up.txt"))
 
 IFNb_DEGs <- Reduce(union, list(IFNb24_DEGs, IFNb6_DEGs, IFNb1_DEGs))
 
@@ -52,7 +52,7 @@ Groups <- as.factor(KMeans$cluster)
 samplesize <- dim(z)[1]
 id <- factor(1:samplesize)
 
-PlotCluster <- data.frame(c(z[,grepl("none.none",colnames(z))]),
+PlotCluster <- data.frame(c(z[,grepl("none_none",colnames(z))]),
                           c(z[,grepl("1",colnames(z))]),
                           c(z[,grepl("6",colnames(z))]), 
                           c(z[,grepl("24",colnames(z))]),

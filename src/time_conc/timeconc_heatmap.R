@@ -29,19 +29,19 @@ vsd <- vst(dds, blind=FALSE, fitType = 'local')
 assay(vsd) <- limma::removeBatchEffect(assay(vsd), vsd$Donor)
 vsd <- assay(vsd)
 
-IL4_DEG_list <- read.csv(file=glue("./data/DE_results/{filestem}/none.IL4_vs_none.none_DE.csv"))
-IFNb_DEGs <- readtxt(file=glue("./data/DE_results/{filestem}/none.IFNb_H_24_vs_none.none_up.txt"))
+IL4_DEG_list <- read.csv(file=glue("./data/DE_results/{filestem}/none_IL4_vs_none_none_DE.csv"))
+IFNb_DEGs <- readtxt(file=glue("./data/DE_results/{filestem}/none_IFNb.H.24_vs_none_none_up.txt"))
 #IFNb_DEGs <- readtxt(file=glue("./data/DE_results/{filestem}/IFNb_H_24.IL4_vs_none.none_up.txt"))
 IL4_DEGs <- setdiff(IL4_DEG_list[IL4_DEG_list$log2FoldChange > 1.4, ]$X, IFNb_DEGs)
 
-condition_list <- c("none.none","none.IL4","IFNb_H_[0-9]+.IL4",
-                    "IFNb_M_[0-9]+.IL4","IFNb_L_[0-9]+.IL4")
+condition_list <- c("none_none","none_IL4","IFNb.H.[0-9]+_IL4",
+                    "IFNb.M.[0-9]+_IL4","IFNb.L.[0-9]+_IL4")
 sample_list <- colnames(vsd)[grepl(paste0(condition_list, collapse="|"),colnames(vsd))]
 
 plot_vsd <- vsd[IL4_DEGs, sample_list]
 z <- t(scale(t(plot_vsd)))
 
-cytokine1_info <- strsplit(sub(".*\\.(.*)\\..*", "\\1", colnames(z)), split = "_")
+cytokine1_info <- strsplit(sub(".*:(.*)_.*", "\\1", colnames(z)), split = "\\.")
 cytokine1 <- sapply(cytokine1_info, "[[", 1)
 conc1 <- unlist(lapply(cytokine1_info, safe_extract, n=2))
 time1 <- unlist(lapply(cytokine1_info, safe_extract, n=3))
@@ -49,16 +49,16 @@ time1 <- unlist(lapply(cytokine1_info, safe_extract, n=3))
 stim_label <- data.frame(name=substr(colnames(z),3,nchar(colnames(z))),
                          row.names=colnames(z))
 stim_label$name <- factor(stim_label$name,
-                          levels = c("none.none","none.IL4",
-                                     "IFNb_L_1.IL4","IFNb_L_6.IL4","IFNb_L_24.IL4",
-                                     "IFNb_M_1.IL4","IFNb_M_6.IL4","IFNb_M_24.IL4",
-                                     "IFNb_H_1.IL4","IFNb_H_6.IL4","IFNb_H_24.IL4"))
+                          levels = c("none_none","none_IL4",
+                                     "IFNb.L.1_IL4","IFNb.L.6_IL4","IFNb.L.24_IL4",
+                                     "IFNb.M.1_IL4","IFNb.M.6_IL4","IFNb.M.24_IL4",
+                                     "IFNb.H.1_IL4","IFNb.H.6_IL4","IFNb.H.24_IL4"))
 
 pdf(file=glue("./fig/time_conc/IL4_DEGs_IFNb_conds.pdf"),
     width = 6, height = 9)
 ha <- HeatmapAnnotation(cytokine1 = sapply(cytokine1_info, "[[", 1),
                         concentration = conc1, time = time1,
-                        cytokine2 = sub("^[^.]*\\.[^.]*\\.", "\\1", colnames(z)),
+                        cytokine2 = sub(".*_", "\\1", colnames(z)),
                         col = list(cytokine1 = getCytoColors(),
                                    concentration = concColor(),
                                    time = timeColor(),

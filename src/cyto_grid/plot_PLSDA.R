@@ -154,5 +154,3 @@ dev.off()
 pdf(file="./fig/sfigs/gene_coef_DE_venn.pdf", width=6, height=7)
 do.call(grid.arrange, c(q, nrow=3))
 dev.off()
-
-

@@ -10,7 +10,7 @@ args        <- parser$parse_args()
 filestem    <- args$s
 cyto        <- args$c
 
-naive_gene_info <- read.csv(glue("./data/DE_results/{filestem}/none_{cyto}_vs_none_none_full.csv"))
+naive_gene_info <- read.csv(glue("~/data/DE_results/{filestem}/none_{cyto}_vs_none_none_full.csv"))
 
 naive_DEGs <- naive_gene_info[naive_gene_info$category == "DE",]$X
 
@@ -19,7 +19,7 @@ cytokines <- getCytokines()
 CDG_by_cytokine <- list()
 CIG_by_cytokine <- list()
 for (i in cytokines[cytokines != cyto]) {
-  cyto_gene_info <- read.csv(glue("./data/DE_results/{filestem}/{i}_{cyto}_vs_{i}_none_full.csv"))
+  cyto_gene_info <- read.csv(glue("~/data/DE_results/{filestem}/{i}_{cyto}_vs_{i}_none_full.csv"))
   
   CIGs <- intersect(naive_DEGs, cyto_gene_info[cyto_gene_info$category == "DE",]$X)
   CDGs <- intersect(naive_DEGs, cyto_gene_info[cyto_gene_info$category != "DE",]$X)
@@ -27,6 +27,10 @@ for (i in cytokines[cytokines != cyto]) {
   CIG_by_cytokine[[i]] <- CIGs
   CDG_by_cytokine[[i]] <- CDGs
 }
+
+# save universal CIGs
+universal_CIGs <- Reduce(intersect, CIG_by_cytokine)
+writeLines(universal_CIGs, glue("~/data/PLSDA/universalCIGs_{cyto}.txt"))
 
 pdf(file = glue("./fig/cytokine_grid/upset_{cyto}_ind.pdf"),
     width = 6, height = 9, onefile = FALSE)

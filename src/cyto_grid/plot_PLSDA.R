@@ -119,7 +119,7 @@ for (k in 1:length(pred_by_cyto)) {
                           width = unit(6, "cm"), height = unit(6, "cm"),
                           row_labels = cyto_names[rownames(cytoA_grid)],
                           column_labels = cyto_names[colnames(cytoA_grid)],
-                          na_col = "grey", column_title = glue("{cyto_names[names(pred_by_cyto)[k]]} score"),
+                          na_col = "grey", column_title = glue("{names(pred_by_cyto)[k]} score"),
                           heatmap_legend_param = list(title=NULL,
                                                       labels_gp=gpar(fontsize=10),
                                                       legend_height=unit(3,'cm'),

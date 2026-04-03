@@ -11,6 +11,7 @@ gene_file       <- args$g
 
 cytokines <- getCytokines()
 cyto_colors <- getCytoColors()
+cyto_names <- getNamesasUnicode()
 
 # collect PLS-DA values
 repol_data <- read.csv(file=pred_file, row.names=1)
@@ -32,11 +33,12 @@ pred_by_cyto <- replicate(n=dim(repol_data_summary)[2], expr = {cytoA_grid}, sim
 names(pred_by_cyto) <- colnames(repol_data_summary)
 
 conditions <- unique(unlist(cond_info))
-conditions <- conditions[!grepl("IFNg",conditions) & grepl("IL4",conditions)]
+#conditions <- conditions[!grepl("IFNg",conditions) & grepl("IL4",conditions)]
+conditions <- conditions[grepl("none_IFNb",conditions)]
 
 for (i in 1:length(conditions)){
   # pull cytokine information, then put mean regression value in each grid
-  stim <- unlist(str_split(conditions[i], pattern='_'))[1]
+  stim <- unlist(str_split(conditions[i], pattern='_'))[2]
   
   conc <- str_split_i(stim, "\\.", 2)
   time <- str_split_i(stim, "\\.", 3)
@@ -44,7 +46,7 @@ for (i in 1:length(conditions)){
 
   cytoA_grid[time, conc] <- repol_data_summary[conditions[i], "IFNb.H.24"]
   cytoB_grid[time, conc] <- repol_data_summary[conditions[i], "IL4"]
-  print(cytoA_grid)
+
   for (j in names(pred_by_cyto)) {
     pred_by_cyto[[j]][time,conc] <- repol_data_summary[conditions[i],
                                                            j]
@@ -53,7 +55,7 @@ for (i in 1:length(conditions)){
 
 col_fun1 = colorRamp2(c(0.1, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8), brewer.pal(9, "OrRd"))
 
-pdf(file=glue("./fig/cytokine_grid/PLSDA_predict_grid.pdf"),
+pdf(file=glue("./fig/time_conc/PLSDA_predict_grid.pdf"),
     width = 7, height = 5)
 ht <- Heatmap(as.matrix(cytoA_grid), col=col_fun1, rect_gp = gpar(col = "black", lwd=2.5),
               cell_fun = function(j, i, x, y, width, height, fill) {
@@ -101,7 +103,8 @@ dev.off()
 ht_list <- list()
 cyto_colors[["none"]] <- "black" # for easier plotting
 for (k in 1:length(pred_by_cyto)) {
-  cyto_fun <- colorRamp2(c(0, 1), c("white",cyto_colors[[names(pred_by_cyto)[k]]]))
+  name <- sub("\\..*","",names(pred_by_cyto))[k]
+  cyto_fun <- colorRamp2(c(0, 1), c("white",cyto_colors[[name]]))
   ht_list[[k]] <- Heatmap(as.matrix(pred_by_cyto[[k]]), col = cyto_fun, rect_gp = gpar(col = "black", lwd=2.5),
                           cell_fun = function(j, i, x, y, width, height, fill) {
                             if (!is.na(pred_by_cyto[[k]][i,j])){
@@ -113,7 +116,7 @@ for (k in 1:length(pred_by_cyto)) {
                           show_row_names = TRUE, show_column_names = TRUE,
                           row_names_side = "left", column_names_rot = 0, column_names_centered = TRUE,
                           width = unit(4, "cm"), height = unit(4, "cm"),
-                          na_col = "grey", column_title = glue("{cyto_names[names(pred_by_cyto)[k]]} score"),
+                          na_col = "grey", column_title = glue("{cyto_names[name]} score"),
                           heatmap_legend_param = list(title=NULL,
                                                       labels_gp=gpar(fontsize=10),
                                                       legend_height=unit(3,'cm'),
@@ -122,7 +125,7 @@ for (k in 1:length(pred_by_cyto)) {
   ht_list[[k]] <- grid.grabExpr(draw(ht_list[[k]]))
 }
 
-pdf(file=glue("./fig/sfigs/PLSDA_allpredict.pdf"),
-    width = 10, height = 6)
-plot_grid(plotlist = ht_list[-7], rel_widths = c(1.2, 1, 1))
+pdf(file=glue("~/fig/sfigs/PLSDA_timeconc_allpredict.pdf"),
+    width = 5, height =6)
+plot_grid(plotlist = ht_list)
 dev.off()

@@ -71,7 +71,7 @@ lineplot <- ggplot(PlotAllClusters,aes(variable,value,group=ID,col=Cluster)) +
   stat_smooth(aes(group=Cluster), colour="black", 
               method="loess", se=F, size=1, formula = 'y~x') +
   ylab('z score') +
-  xlab('IFNb duration (hours)') +
+  xlab(expression('IFN'*beta*' duration (hours)')) +
   facet_grid(. ~ factor(Cluster, levels=c("1","2","3","4")), 
              labeller = as_labeller(c("1" = "Cluster 1","2" = "Cluster 2",
                                       "3" = "Cluster 3","4" = "Cluster 4"))) +

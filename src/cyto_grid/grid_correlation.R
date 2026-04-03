@@ -11,6 +11,7 @@ file    <- args$d
 
 cytokines <- getCytokines()
 cyto_colors <- getCytoColors()
+cyto_names <- getNames()
 
 set.seed(123)
 dds_list <- readRDS(file)
@@ -25,19 +26,25 @@ cyto_colors2 = c("IFNb"="#CD87F8","IFNg"="gray90","IL10"="gray82","IL1b"="gray75
                  "IL4"="gray67","TGFb"="gray60","none"="gray50")
 cyto_colors <- getCytoColors()
 
-ha_df <- data.frame(cbind(cytokine1=as.character(vsd$day_1),
+ha_df <- as.data.frame(cbind(cytokine1=as.character(vsd$day_1),
                           cytokine2=as.character(vsd$day_2)))
 ha <- HeatmapAnnotation(df=ha_df,
                         col=list(cytokine1 = cyto_colors,
                                  cytokine2 = cyto_colors),
                         which = "row",
-                        simple_anno_size = unit(0.5, "cm"))
+                        simple_anno_size = unit(0.5, "cm"),
+                        annotation_legend_param = list(
+                          cytokine1 = list(at = names(cyto_names),
+                                           labels = as.vector(cyto_names)),
+                          cytokine2 = list(at = names(cyto_names),
+                                           labels = as.vector(cyto_names))
+                        ))
 
 kclus <- kmeans(sampleDistMatrix, 2)
 split <- factor(kclus$cluster,
                 levels=c("2","1"))
 
-pdf(file=glue("./fig/cytokine_grid/correlation_heatmap.pdf"))
+pdf(file="./fig/cytokine_grid/correlation_heatmap.pdf")
 ht <- Heatmap(sampleDistMatrix, show_column_names=F, row_gap=unit(1.5,'mm'),
               column_gap=unit(1.5,'mm'), show_row_names=F, show_row_dend = F,
               row_title = NULL, column_title = NULL,

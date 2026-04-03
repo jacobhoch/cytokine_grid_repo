@@ -10,6 +10,7 @@ file        <- args$d
 
 cytokines <- getCytokines()
 cyto_colors <- getCytoColors()
+cyto_names <- getNames()
 
 set.seed(123)
 dds_list <- readRDS(file)
@@ -68,16 +69,18 @@ for (i in c("none",cytokines)) {
 pcaData <- pivot_longer(pcaData,cols=all_of(cols),
                         names_to="colorby",values_to='amount')
 
-pdf(file = glue("./fig/cytokine_grid/grid_PCA.pdf"),
-    width = 11, height = 5)
+pdf(file="./fig/cytokine_grid/grid_PCA.pdf",
+    width=11, height=5)
 ggplot(pcaData) +
   geom_arc_bar(aes(x0=PC1,y0=PC3,r0=0.3,r=1,amount=amount,
                    fill=colorby,col=colorby), stat='pie', linewidth=0) +
   coord_equal() +
   theme_classic() +
-  scale_fill_manual(name='cytokine 2',values=cyto_colors) +
+  scale_fill_manual(name='cytokine 2',values=cyto_colors,
+                    labels=cyto_names) +
   geom_point(aes(x=PC1,y=PC3,color=day_1), size=4) +
-  scale_color_manual(name='cytokine 1',values=cyto_colors) +
+  scale_color_manual(name='cytokine 1',values=cyto_colors,
+                     labels=cyto_names) +
   guides(color = guide_legend(override.aes = list(size = 5))) +
   guides(fill = guide_legend(override.aes = list(linetype = rep(1,7)))) +
   xlab(paste0("PC1: ",percentVar[1],"% variance")) +

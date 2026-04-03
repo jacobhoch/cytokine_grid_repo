@@ -10,6 +10,7 @@ args        <- parser$parse_args()
 filestem    <- args$f
 
 cyto_colors <- getCytoColors()
+cyto_names <- getNames()
 
 set.seed(123)
 dds_list <- readRDS(file=glue("./data/DE_results/{filestem}_list.Rds"))
@@ -33,7 +34,21 @@ pdf(file=glue("./fig/cytokine_grid/heatmap_IL4_DEGs_wIFNb.pdf"),
 ha <- HeatmapAnnotation(cytokine1 = sub(".*:(.*?)_.*", "\\1", colnames(plot_vsd)),
                         cytokine2 = sub(".*_","", colnames(plot_vsd)),
                         col = list(cytokine1 = getCytoColors(),
-                                   cytokine2 = getCytoColors()))
+                                   cytokine2 = getCytoColors()),
+                        annotation_legend_param = list(
+                          cytokine1 = list(at = names(cyto_names)[names(cyto_names) %in%
+                                                                    sub(".*:(.*?)_.*", "\\1",
+                                                                        colnames(plot_vsd))],
+                                           labels = as.vector(cyto_names)[names(cyto_names) %in%
+                                                                            sub(".*:(.*?)_.*", "\\1",
+                                                                                colnames(plot_vsd))]),
+                          cytokine2 = list(at = names(cyto_names)[names(cyto_names) %in%
+                                                                     sub(".*_","",
+                                                                         colnames(plot_vsd))],
+                                           labels = as.vector(cyto_names)[names(cyto_names) %in%
+                                                                            sub(".*_","",
+                                                                                colnames(plot_vsd))])
+                        ))
 ht <- Heatmap(z, top_annotation = ha, show_row_names = T, row_km = 3, row_title = NULL,
               show_column_names = F, column_gap = unit(1, "mm"), row_gap = unit(1, "mm"),
               row_names_gp = gpar(fontsize = 9),

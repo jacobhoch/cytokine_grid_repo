@@ -16,6 +16,8 @@ assay(vsd) <- limma::removeBatchEffect(assay(vsd), vsd$Donor)
 vsd <- assay(vsd)
 
 cytokines <- getCytokines()
+cyto_names <- getNames()
+
 cyto_DEGs <- list()
 for (i in cytokines) {
   # all DEGs
@@ -48,9 +50,16 @@ pdf(file=glue("./fig/sfigs/cluster_by_cytokine_DEGs.pdf"),
 ha <- HeatmapAnnotation(cytokine1 = sub(".*:(.*?)_.*", "\\1", colnames(plot_vsd)),
                         cytokine2 = sub(".*_","", colnames(plot_vsd)),
                         col = list(cytokine1 = getCytoColors(),
-                                   cytokine2 = getCytoColors()))
+                                   cytokine2 = getCytoColors()),
+                        annotation_legend_param = list(
+                          cytokine1 = list(at = names(cyto_names),
+                                           labels = as.vector(cyto_names)),
+                          cytokine2 = list(at = names(cyto_names),
+                                           labels = as.vector(cyto_names))
+                        ))
 ht <- Heatmap(z, top_annotation = ha, show_row_names = F, row_split = gene_label,
               show_column_names = F, column_km = 5, row_title_rot = 0,
+              row_title = cyto_names[c("IL4","TGFb","IL10","IL1b","IFNg","IFNb")],
               column_gap = unit(1, "mm"), row_gap = unit(1, "mm"),
               heatmap_legend_param = list(title="z score",
                                           title_gp=gpar(fontsize=12),

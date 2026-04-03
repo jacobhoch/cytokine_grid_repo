@@ -29,6 +29,18 @@ getCytokines <- function() {
   cytokines <- c("IFNb","IFNg","IL10","IL1b","IL4","TGFb")
 }
 
+getNames <- function() {
+  cyto_names <- c("IFNb"=expression("IFN"*beta*""), "IFNg"=expression("IFN"*gamma*""),
+                  "IL1b"=expression("IL-1"*beta*""), "IL4"="IL-4", "IL10"="IL-10",
+                  "none"="none", "TGFb"=expression("TGF"*beta*""))
+}
+
+getNamesasUnicode <- function() {
+  cyto_names <- c("IFNb"="IFN\u03B2", "IFNg"="IFN\u03B3",
+                  "IL1b"="IL-1\u03B2", "IL4"="IL-4", "IL10"="IL-10",
+                  "none"="none", "TGFb"="TGF\u03B2")
+}
+
 getMinSizes <- function() {
   min_sizes <- list("241120_primeseq" = 250000, "240722_primeseq" = 150000, "250201_TBinfection" = 500000)
 }

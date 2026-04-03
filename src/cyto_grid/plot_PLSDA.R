@@ -11,6 +11,7 @@ gene_file       <- args$g
 
 cytokines <- getCytokines()
 cyto_colors <- getCytoColors()
+cyto_names <- getNames()
 
 # collect PLS-DA values
 repol_data <- read.csv(file=pred_file, row.names=1)
@@ -24,12 +25,13 @@ repol_data_summary <- aggregate(x = repol_data[,!(names(repol_data) %in% "condit
 write.csv(repol_data_summary, glue("./data/PLSDA/repol_predictions_summary.csv"))
 
 # create two empty grids to fill in
-cytoA_grid <- data.frame(matrix(nrow = length(cytokines), ncol = length(cytokines)),
-                         row.names = cytokines)
-colnames(cytoA_grid) <- cytokines
+names <- unique(unlist(strsplit(rownames(repol_data_summary),"_")))
+cytoA_grid <- data.frame(matrix(nrow = length(names), ncol = length(names)),
+                         row.names = names)
+colnames(cytoA_grid) <- names
 cytoB_grid <- cytoA_grid
-pred_by_cyto <- replicate(n=length(c(cytokines,"none")), expr = {cytoA_grid}, simplify=FALSE)
-names(pred_by_cyto) <- c(cytokines, "none")
+pred_by_cyto <- replicate(n=dim(repol_data_summary)[2], expr = {cytoA_grid}, simplify=FALSE)
+names(pred_by_cyto) <- colnames(repol_data_summary)
 
 conditions <- unique(unlist(cond_info))
 
@@ -73,6 +75,8 @@ ht <- Heatmap(as.matrix(cytoA_grid), col=col_fun1, rect_gp = gpar(col = "black",
                   }},
               cluster_rows = FALSE, cluster_columns = FALSE, show_heatmap_legend = TRUE,
               row_title = "context (day 1)", column_title = "cytokine (day 2)",
+              row_labels = cyto_names[rownames(cytoA_grid)],
+              column_labels = cyto_names[colnames(cytoA_grid)],
               column_title_side = "bottom", width = unit(10, "cm"), height = unit(10, "cm"),
               row_names_side = "left", na_col = "grey", column_names_rot = 0, column_names_centered = TRUE,
               heatmap_legend_param = list(title="predicted class\nscore",
@@ -80,7 +84,20 @@ ht <- Heatmap(as.matrix(cytoA_grid), col=col_fun1, rect_gp = gpar(col = "black",
                                           labels_gp=gpar(fontsize=10),
                                           legend_height=unit(3,'cm'),
                                           legend_width=unit(1,'cm')))
-draw(ht, background = "transparent")
+lgd = Legend(labels = c("cyto 1","","","    cyto 2"),
+             graphics = list(
+               function(x,y,w,h) grid.points(x, y, gp = gpar(col = "white"), pch = .1),
+               function(x,y,w,h) grid.points(x, y, gp = gpar(col = "white"), pch = .1),
+               function(x, y, w, h) grid.polygon(x = unit.c(x - w, x + w, x - w),
+                                                 y = unit.c(y + h, y + h, y - h),
+                                                 gp = gpar(fill = "white")),
+               function(x, y, w, h) grid.polygon(x = unit.c(x + w, x + w, x - w),
+                                                 y = unit.c(y - h, y + h, y - h),
+                                                 gp = gpar(fill = "white"))),
+             ncol=2, gap=unit(3,"mm"))
+draw(ht, heatmap_legend_list = list(lgd), background = "transparent",
+     legend_gap = unit(10, "mm"),
+     padding = unit(c(10, 1, 1, 1), "mm"))
 dev.off()
 
 ### plotting all cytokines
@@ -100,7 +117,9 @@ for (k in 1:length(pred_by_cyto)) {
                           show_column_names = if(k %in% c(4, 5, 6, 7)){TRUE} else {FALSE},
                           row_names_side = "left", column_names_rot = 20, column_names_centered = TRUE,
                           width = unit(6, "cm"), height = unit(6, "cm"),
-                          na_col = "grey", column_title = glue("{names(pred_by_cyto)[k]} score"),
+                          row_labels = cyto_names[rownames(cytoA_grid)],
+                          column_labels = cyto_names[colnames(cytoA_grid)],
+                          na_col = "grey", column_title = glue("{cyto_names[names(pred_by_cyto)[k]]} score"),
                           heatmap_legend_param = list(title=NULL,
                                                       labels_gp=gpar(fontsize=10),
                                                       legend_height=unit(3,'cm'),
@@ -117,6 +136,7 @@ dev.off()
 ### plotting top marker genes by rank
 gene_df <- read.csv(file=gene_file)
 names(gene_df)[1] <- "PLSDA_rank"
+cyto_names_u <- getNamesasUnicode()
 
 p <- list()
 q <- list()
@@ -135,7 +155,7 @@ for (i in cytokines) {
     geom_point(size = 2, col=cyto_colors[[i]]) +
     theme_classic() +
     #scale_x_continuous(labels = scales::label_scientific()) +
-    labs(title = i, x = "PLSDA coefficient (1000x)")
+    labs(title = cyto_names[i], x = "PLSDA coefficient (1000x)")
   
   # venn diagram
   cyto_DEGs <- readtxt(file=glue("./data/DE_results/241120_primeseq/none_{i}_vs_none_none_up.txt"))

@@ -29,6 +29,7 @@ args        <- parser$parse_args()
 filestem    <- args$f
 
 cytokines <- getCytokines()
+cyto_names <- getNames()
 
 cytoA_grid <- data.frame(matrix(nrow = length(cytokines), ncol = length(cytokines)),
                     row.names = cytokines)
@@ -76,12 +77,26 @@ ht <- Heatmap(as.matrix(cytoA_grid), col=col_fun1, rect_gp = gpar(col = "black",
               row_title = "context (day 1)", column_title = "cytokine (day 2)",
               column_title_side = "bottom", width = unit(10, "cm"), height = unit(10, "cm"),
               row_names_side = "left", na_col = "grey",
+              row_labels = cyto_names[rownames(cytoA_grid)],
+              column_labels = cyto_names[colnames(cytoA_grid)],
               column_names_rot = 0, column_names_centered = TRUE,
               heatmap_legend_param = list(title="proportion of\nshared DEGs",
                                           title_gp=gpar(fontsize=12),
                                           labels_gp=gpar(fontsize=10),
                                           legend_height=unit(3,'cm'),
                                           legend_width=unit(1,'cm')))
-
-draw(ht, background = "transparent")
+lgd = Legend(labels = c("cyto 1","","","    cyto 2"),
+             graphics = list(
+               function(x,y,w,h) grid.points(x, y, gp = gpar(col = "white"), pch = .1),
+               function(x,y,w,h) grid.points(x, y, gp = gpar(col = "white"), pch = .1),
+               function(x, y, w, h) grid.polygon(x = unit.c(x - w, x + w, x - w),
+                                                 y = unit.c(y + h, y + h, y - h),
+                                                 gp = gpar(fill = "white")),
+               function(x, y, w, h) grid.polygon(x = unit.c(x + w, x + w, x - w),
+                                                 y = unit.c(y - h, y + h, y - h),
+                                                 gp = gpar(fill = "white"))),
+             ncol=2, gap=unit(3,"mm"))
+draw(ht, heatmap_legend_list = list(lgd), background = "transparent",
+     legend_gap = unit(10, "mm"),
+     padding = unit(c(10, 1, 1, 1), "mm"))
 dev.off()

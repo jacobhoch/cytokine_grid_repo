@@ -57,6 +57,13 @@ def generate_predictions(X, metadata, mask, return_repol=False,
     
     if return_repol == True:
 
+        # saving model to apply to future stuff
+        model_save_file = {
+            'model': plsda,
+            'scaler': scaler
+        }
+        joblib.dump(model_save_file, "data/PLSDA/plsda_model.joblib")
+
         # apply to repolarizaiton data
         Y_pred_repol_matrix = plsda.predict(X_repol_scaled)
         repol_predictions = pd.DataFrame(Y_pred_repol_matrix, columns=Y_train_single_matrix.columns,
@@ -107,6 +114,7 @@ def generate_predictions(X, metadata, mask, return_repol=False,
 import pandas as pd
 import numpy as np
 import argparse
+import joblib
 
 from sklearn.preprocessing import StandardScaler
 from sklearn.cross_decomposition import PLSRegression
@@ -115,14 +123,19 @@ from sklearn.metrics import accuracy_score
 parser = argparse.ArgumentParser(description='input normalized counts to run PLS-DA')
 parser.add_argument('-f', '--filename', type=str,
                     help='filepath for normalized counts csv')
+parser.add_argument('-g', '--gene_file', type=str,
+                    help='list of genes for the model to use')
 parser.add_argument('-m', '--model', type=str,
-                    help='model to use')
+                    help='which training data to use')
 args = parser.parse_args()
 
 # load data
 df = pd.read_csv(args.filename, index_col=0)
+with open(args.gene_file, 'r') as f:
+    genes = f.read().splitlines()
 
-X = df.T  # samples x genes
+# only want subset of genes that are present in every dataset, .T to make it samples x genes
+X = df.loc[genes,].T
 
 # split labels into separate metadata columns
 metadata = X.index.to_series().apply(parse_label)

@@ -76,8 +76,12 @@ DE_dds: $(DE)
 fig/cytokine_grid/indep_DEG_grid.pdf: src/cyto_grid/generateDEGgrid.R $(grid1_de)
 	Rscript $< -f $(GRID1_STEM)
 
-data/PLSDA/repol_predictions.csv: src/cyto_grid/PLSDA.py data/normalized_counts/$(GRID1_STEM).csv
-	python3 $< -f $(word 2, $^) -m "all_single_data"
+# finding list of common genes across normalized counts so PLS-DA can be applied
+data/PLSDA/model_genes.txt: $(counts)
+	awk -F',' 'FNR==1{next} !seen[FILENAME,$$1]++{count[$$1]++} END{for (k in count) if (count[k]==ARGC-1) {gsub(/"/, "", k); print k}}' $^ | sort > $@
+
+data/PLSDA/repol_predictions.csv: src/cyto_grid/PLSDA.py data/PLSDA/model_genes.txt
+	python3 $< -f data/normalized_counts/$(GRID1_STEM).csv -g $(word 2, $^) -m "all_single_data"
 
 data/PLSDA/top_marker_genes_per_cyto.csv: data/PLSDA/repol_predictions.csv
 	@if test -f $@; then :; else\

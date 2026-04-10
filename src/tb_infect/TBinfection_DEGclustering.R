@@ -25,7 +25,7 @@ z <- t(scale(t(plot_vsd)))
 # kmeans by gene
 pdf(file = glue("./fig/TBinfection/IL4_DEGs_heatmap.pdf"),
     width = 6, height = 10)
-ha <- HeatmapAnnotation(infection = sub(".*_(.+)_.*", "\\1", colnames(plot_vsd)),
+ha <- HeatmapAnnotation(infection = sub(".*:(.+)_.*", "\\1", colnames(plot_vsd)),
                         cytokine = sub(".*_","", colnames(plot_vsd)),
                         col = list(infection = getInfColors(),
                                    cytokine = getInfColors()))

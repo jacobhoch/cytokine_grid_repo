@@ -11,7 +11,7 @@ gene_file       <- args$g
 
 cytokines <- getCytokines()
 cyto_colors <- getCytoColors()
-cyto_names <- getNamesasUnicode()
+cyto_names <- getNames()
 
 # collect PLS-DA values
 repol_data <- read.csv(file=pred_file, row.names=1)
@@ -33,16 +33,15 @@ pred_by_cyto <- replicate(n=dim(repol_data_summary)[2], expr = {cytoA_grid}, sim
 names(pred_by_cyto) <- colnames(repol_data_summary)
 
 conditions <- unique(unlist(cond_info))
-#conditions <- conditions[!grepl("IFNg",conditions) & grepl("IL4",conditions)]
-conditions <- conditions[grepl("none_IFNb",conditions)]
+conditions <- conditions[!grepl("IFNg",conditions) & grepl("IL4",conditions)]
+#conditions <- conditions[grepl("none_IFNb",conditions)]
 
 for (i in 1:length(conditions)){
   # pull cytokine information, then put mean regression value in each grid
-  stim <- unlist(str_split(conditions[i], pattern='_'))[2]
+  stim <- unlist(str_split(conditions[i], pattern='_'))[1]
   
   conc <- str_split_i(stim, "\\.", 2)
   time <- str_split_i(stim, "\\.", 3)
-  print(glue("conc: {conc}, time: {time}\n"))
 
   cytoA_grid[time, conc] <- repol_data_summary[conditions[i], "IFNb.H.24"]
   cytoB_grid[time, conc] <- repol_data_summary[conditions[i], "IL4"]
@@ -126,6 +125,6 @@ for (k in 1:length(pred_by_cyto)) {
 }
 
 pdf(file=glue("~/fig/sfigs/PLSDA_timeconc_allpredict.pdf"),
-    width = 5, height =6)
+    width = 5, height = 5)
 plot_grid(plotlist = ht_list)
 dev.off()

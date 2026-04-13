@@ -60,7 +60,8 @@ def generate_predictions(X, metadata, mask, return_repol=False,
         # saving model to apply to future stuff
         model_save_file = {
             'model': plsda,
-            'scaler': scaler
+            'scaler': scaler,
+            'classes': Y_train_single_matrix.columns
         }
         joblib.dump(model_save_file, "data/PLSDA/plsda_model.joblib")
 

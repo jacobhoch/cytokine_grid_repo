@@ -48,6 +48,8 @@ dev.off()
 
 ### KMEANS CLUSTER TIMECOURSE GRAPH --------------------------------------------
 KMeans <- kmeans(z, 4, iter.max = 10, nstart = 50)
+# making it such that the cluster order always appears the same
+KMeans$cluster <- match(KMeans$cluster, order(KMeans$size)[c(1, 2, 4, 3)])
 Groups <- as.factor(KMeans$cluster)
 samplesize <- dim(z)[1]
 id <- factor(1:samplesize)
@@ -62,8 +64,8 @@ PlotCluster <- data.frame(c(z[,grepl("none_none",colnames(z))]),
 colnames(PlotCluster)<-c('0','1','6','24','ID','Cluster')
 PlotAllClusters<-melt(PlotCluster,by='ID')
 
-my_colors <- c("#F4A261","#E76F51","#264653","#2A9D8F","#E9C46A") 
-#my_colors <- c("#950d97","#e802db","#fd12ff","#ffbbff")
+#my_colors <- c("#F4A261","#E76F51","#264653","#2A9D8F","#E9C46A") 
+my_colors <- c("#950d97","#e852db","#fd82ff","#ffbbff")
 
 lineplot <- ggplot(PlotAllClusters,aes(variable,value,group=ID,col=Cluster)) +
   geom_point(position = "jitter", size=1,alpha=.5) +  # add jittered points with low opacity

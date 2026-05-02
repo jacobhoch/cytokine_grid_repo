@@ -28,28 +28,16 @@ assay(vsd) <- limma::removeBatchEffect(assay(vsd), vsd$Donor)
 vsd <- assay(vsd)
 
 # IL4_DEG_list <- read.csv(file=glue("./data/DE_results/{filestem}/none_IL4_vs_none_none_DE.csv"))
-# IFNb_DEGs <- readtxt(file=glue("./data/DE_results/{filestem}/none_IFNb.H.24_vs_none_none_up.txt"))
-# IFNb_DEGs <- readtxt(file=glue("~/data/DE_results/{filestem}/IFNb.H.24_IL4_vs_none_IFNb.H.24_up.txt"))
-# IL4_DEGs <- setdiff(IL4_DEG_list[IL4_DEG_list$log2FoldChange > 1, ]$X, IFNb_DEGs)
-# 
-# IL4_DEG_list <- read.csv(file=glue("~/data/DE_results/{filestem}/none_IL4_vs_none_none_DE.csv"))
 # IL4_DEGs <- IL4_DEG_list[IL4_DEG_list$log2FoldChange > 1.2, ]$X
-# IFNbIL4_vsIFNb_DEGs <- readtxt(file=glue("~/data/DE_results/{filestem}/IFNb.H.24_IL4_vs_none_IFNb.H.24_up.txt"))
-# IFNbIL4_vsnone_DEGs <- readtxt(file=glue("~/data/DE_results/{filestem}/IFNb.H.24_IL4_vs_none_none_up.txt"))
-# IFNb_DEGs <- readtxt(file=glue("~/data/DE_results/{filestem}/none_IFNb.H.24_vs_none_none_up.txt"))
-# 
-# repol_specific_DEGs <- setdiff(setdiff(IFNbIL4_vsnone_DEGs, IFNb_DEGs), IL4_DEGs)
-# IL4_contextdep_DEGs <- setdiff(setdiff(IL4_DEGs, IFNbIL4_vsIFNb_DEGs), repol_specific_DEGs)
-# 
-# IL4_indep_DEGs <- intersect(IL4_DEGs, IFNbIL4_vsIFNb_DEGs)
-# IL4_contextdep_DEGs <- setdiff(IL4_DEGs, IL4_indep_DEGs)
+# IFNbIL4_DE_df <- read.csv(file=glue("./data/DE_results/{filestem}/IFNb.H.24_IL4_vs_none_none_full.csv"))
+# IFNbIL4_notDE <- IFNbIL4_DE_df$X[!(IFNbIL4_DE_df$category %in% c("DE"))]
+# IL4_contextdep_DEGs <- intersect(IL4_DEGs, IFNbIL4_notDE)
+# IL4_contextdep_DEGs <- IL4_contextdep_DEGs[!(IL4_contextdep_DEGs %in% c("CCL4L2.3","RPL7A","RPL7AP50"))]
 
-IL4_DEG_list <- read.csv(file=glue("./data/DE_results/{filestem}/none_IL4_vs_none_none_DE.csv"))
-IL4_DEGs <- IL4_DEG_list[IL4_DEG_list$log2FoldChange > 1.2, ]$X
-IFNbIL4_DE_df <- read.csv(file=glue("./data/DE_results/{filestem}/IFNb.H.24_IL4_vs_none_none_full.csv"))
-IFNbIL4_notDE <- IFNbIL4_DE_df$X[!(IFNbIL4_DE_df$category %in% c("DE"))]
-IL4_contextdep_DEGs <- intersect(IL4_DEGs, IFNbIL4_notDE)
-IL4_contextdep_DEGs <- IL4_contextdep_DEGs[!(IL4_contextdep_DEGs %in% c("CCL4L2.3","RPL7A","RPL7AP50"))]
+IL4_DEGs <- readtxt(file=glue("./data/DE_results/{filestem}/none_IL4_vs_none_none_up.txt"))
+IFNbIL4_vsIL4_downDEGs <- readtxt(file=glue("./data/DE_results/{filestem}/IFNb.H.24_IL4_vs_none_IL4_down.txt"))
+IL4_contextdep_DEGs <- intersect(IL4_DEGs, IFNbIL4_vsIL4_downDEGs)
+IL4_contextdep_DEGs <- IL4_contextdep_DEGs[!(grepl("RPL",IL4_contextdep_DEGs))]
 
 condition_list <- c("none_none","none_IL4","IFNb.H.[0-9]+_IL4",
                     "IFNb.M.[0-9]+_IL4","IFNb.L.[0-9]+_IL4")
@@ -93,37 +81,3 @@ ht <- Heatmap(z, top_annotation = ha, column_split = stim_label, column_title = 
                                           legend_direction = "horizontal"))
 draw(ht, heatmap_legend_side = "bottom")
 dev.off()
-
-### FC heatmap -----------------------------------------------------------------
-# condition_list <- c("IFNb.H.24_IL4_vs_none_IFNb.H.24","IFNb.M.24_IL4_vs_none_IFNb.M.24",
-#                     "IFNb.L.24_IL4_vs_none_IFNb.L.24", "IFNb.H.6_IL4_vs_IFNb.H.6_none",
-#                     "IFNb.M.6_IL4_vs_IFNb.M.6_none","IFNb.L.6_IL4_vs_IFNb.L.6_none",
-#                     "IFNb.H.1_IL4_vs_IFNb.H.1_none","IFNb.M.1_IL4_vs_IFNb.M.1_none",
-#                     "IFNb.L.1_IL4_vs_IFNb.L.1_none","none_IL4_vs_none_none")
-# 
-# genes <- read.csv(file = glue("~/data/DE_results/{filestem}/{condition_list[1]}_full.csv"))$X
-# FCmatrix <- data.frame(matrix(ncol = 0, nrow = length(genes),
-#                               dimnames = list(genes, NULL)))
-# for (i in condition_list) {
-# 
-#   full_csv <- read.csv(file = glue("~/data/DE_results/{filestem}/{i}_full.csv"))
-#   FCmatrix[[i]] <- full_csv$log2FoldChange
-# }
-# 
-# IL4_DEG_list <- read.csv(file=glue("~/data/DE_results/{filestem}/none_IL4_vs_none_none_DE.csv"))
-# IL4_DEGs <- IL4_DEG_list[IL4_DEG_list$log2FoldChange > 1.5, ]$X
-# 
-# FCmatrix <- FCmatrix[rownames(FCmatrix) %in% IL4_DEGs, ]
-# 
-# stim_label <- data.frame(substr(colnames(z),3,nchar(colnames(z))),
-#                          row.names=colnames(z))
-# 
-# ht <- Heatmap(FCmatrix, show_row_names = T, row_names_gp = gpar(fontsize = 8), #column_split = stim_label,
-#               show_column_names = T, row_km = 2, column_title_gp = gpar(fontsize=0),
-#               column_gap = unit(1, "mm"), row_gap = unit(1, "mm"), row_dend_side = "left",
-#               heatmap_legend_param = list(title="z score",
-#                                           title_gp=gpar(fontsize=12),
-#                                           labels_gp=gpar(fontsize=10),
-#                                           legend_height=unit(1.5,'in'),
-#                                           legend_width=unit(0.5,'in')))
-# draw(ht)

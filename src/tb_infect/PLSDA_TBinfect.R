@@ -1,4 +1,4 @@
-source("~/src/utilities.R")
+source("./src/utilities.R")
 prepEnv()
 
 parser <- ArgumentParser(description="file i/o for oading counts data")
@@ -8,6 +8,7 @@ args            <- parser$parse_args()
 pred_file       <- args$p
 
 cols <- getInfColors()
+cyto_colors <- getCytoColors()
 
 # collect PLS-DA values
 repol_data <- read.csv(file=pred_file, row.names=1)
@@ -18,7 +19,7 @@ repol_data <- cbind(repol_data, cond_info)
 repol_data_summary <- aggregate(x = repol_data[,!(names(repol_data) %in% "condition")],
                                 by = cond_info, FUN=mean) %>%
   column_to_rownames(var = "condition")
-write.csv(repol_data_summary, glue("~/data/PLSDA/250201_TBinfection_pred_summary.csv"))
+write.csv(repol_data_summary, glue("./data/PLSDA/250201_TBinfection_pred_summary.csv"))
 
 names <- unique(unlist(strsplit(rownames(repol_data_summary),"_")))
 IFNb_grid <- data.frame(matrix(nrow = 3, ncol = 2), row.names = c("none","WT","EccCa1.Tn"))
@@ -50,26 +51,8 @@ for (i in 1:length(conditions)){
 col_fun1 = colorRamp2(c(0.1, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8), brewer.pal(9, "OrRd"))
 test <- repol_data_summary[!grepl("IFNb",rownames(repol_data_summary)), colnames(repol_data_summary) %in% c("IFNb","IFNg","IL4","none")]
 
-pdf(file = "~/fig/TBinfection/PLSDA_scores.pdf")
-ht <- Heatmap(test, col=col_fun1, rect_gp = gpar(col = "black", lwd=2.5),
-              cell_fun = function(j, i, x, y, width, height, fill) {
-                  grid.text(sprintf("%.2f", test[i, j]),
-                            unit.c(x), unit.c(y),
-                            gp = gpar(fontsize = 13, col="black", fontface = "bold"))
-                  },
-              cluster_rows = FALSE, cluster_columns = FALSE, show_heatmap_legend = TRUE,
-              row_title = "condition", column_title = "class",
-              column_title_side = "bottom", width = unit(6, "cm"), height = unit(9, "cm"),
-              row_names_side = "left", na_col = "grey", column_names_rot = 0, column_names_centered = TRUE,
-              heatmap_legend_param = list(title="predicted class\nscore",
-                                          title_gp=gpar(fontsize=12),
-                                          labels_gp=gpar(fontsize=10),
-                                          legend_height=unit(3,'cm'),
-                                          legend_width=unit(1,'cm')))
-draw(ht)
-dev.off()
-
-pdf(file = "~/fig/TBinfection/PLSDA_scores.pdf")
+#pdf(file = "./fig/TBinfection/PLSDA_scores.pdf",
+#    width = 4, height = 4)
 ht <- Heatmap(as.matrix(IFNb_grid), col=col_fun1, rect_gp = gpar(col = "black", lwd=2.5),
               cell_fun = function(j, i, x, y, width, height, fill) {
                 # lower triangle
@@ -107,9 +90,9 @@ lgd = Legend(labels = c("IFNb","","","    IL4"),
                                                  y = unit.c(y - h, y + h, y - h),
                                                  gp = gpar(fill = "white"))),
              ncol=2, gap=unit(3,"mm"))
-draw(ht, heatmap_legend_list = list(lgd), background = "transparent",
-     legend_gap = unit(10, "mm"))
-dev.off()
+#draw(ht, heatmap_legend_list = list(lgd), background = "transparent",
+#     legend_gap = unit(10, "mm"))
+#dev.off()
 
 ### plotting all cytokines
 ht_list <- list()
@@ -137,8 +120,7 @@ for (k in 1:length(pred_by_cyto)) {
   ht_list[[k]] <- grid.grabExpr(draw(ht_list[[k]]))
 }
 
-pdf(file=glue("~/fig/sfigs/PLSDA_TBinfect_allpredict.pdf"),
+pdf(file=glue("./fig/sfigs/PLSDA_TBinfect_allpredict.pdf"),
     width = 7, height = 5.5)
-plot_grid(plotlist = ht_list[c(1, 2, 5, 7)])
 plot_grid(plotlist = ht_list)
 dev.off()

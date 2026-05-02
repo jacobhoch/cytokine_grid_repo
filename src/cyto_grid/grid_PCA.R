@@ -86,5 +86,66 @@ ggplot(pcaData) +
   xlab(paste0("PC1: ",percentVar[1],"% variance")) +
   ylab(paste0("PC2: ",percentVar[3],"% variance")) +
   theme(legend.position = "none")
+  
+dev.off()
+
+### VIOLINS OF EACH CYTOKINE ---------------------------------------------------
+pcaData <- pcaData[pcaData$amount == 1,]
+pcaData$day_1 <- factor(pcaData$day_1,
+                        levels=c("IFNb","IFNg","IL10","IL1b","IL4","TGFb","none"))
+pcaData$day_2 <- factor(pcaData$day_2,
+                        levels=c("IFNb","IFNg","IL10","IL1b","IL4","TGFb","none"))
+
+xlims <- round(range(pcaData$PC1)/5) * 5 + c(-5,5)
+ylims <- round(range(pcaData$PC3)/5) * 5 + c(-5,5)
+
+pca_plot <- ggplot(pcaData) +
+  geom_arc_bar(aes(x0=PC1,y0=PC3,r0=0.3,r=1.2,amount=amount,
+                   fill=colorby,col=colorby), stat='pie', linewidth=0) +
+  coord_equal() +
+  theme_classic() +
+  scale_fill_manual(name='cytokine 2',values=cyto_colors,
+                    labels=cyto_names) +
+  geom_point(aes(x=PC1,y=PC3,color=day_1), size=4) +
+  scale_color_manual(name='cytokine 1',values=cyto_colors,
+                     labels=cyto_names) +
+  guides(color = guide_legend(override.aes = list(size = 5))) +
+  guides(fill = guide_legend(override.aes = list(linetype = rep(1,7)))) +
+  xlab(paste0("PC1: ",percentVar[1],"% variance")) +
+  ylab(paste0("PC2: ",percentVar[3],"% variance")) +
+  theme(legend.position = "none") +
+  scale_x_continuous(limits = xlims, expand = c(0,0)) +
+  scale_y_continuous(limits = ylims, expand = c(0,0))
+
+
+PC1_violin <- ggplot(pcaData, aes(x=day_1, y=PC1, fill=day_1, color=day_1)) +
+  geom_violin(width=1, linewidth=0, alpha=0.5) +
+  geom_jitter(height=0.1, width = 0.1, size=2.5, aes(color=day_2)) +
+  scale_fill_manual(values=cyto_colors) +
+  scale_color_manual(values=cyto_colors) +
+  theme_classic() +
+  theme(legend.position="none") +
+  xlab("cytokine 1") +
+  coord_flip() +
+  scale_y_continuous(limits = xlims, expand = c(0,0))
+
+PC2_violin <- ggplot(pcaData, aes(x=day_1, y=PC3, fill=day_1, color=day_1)) +
+  geom_violin(width=1, linewidth=0, alpha=0.5) +
+  geom_jitter(height=0.1, width = 0.1, size = 2.5, aes(color=day_2)) +
+  scale_fill_manual(values=cyto_colors) +
+  scale_color_manual(values=cyto_colors) +
+  theme_classic() +
+  theme(legend.position="none") +
+  xlab("cytokine 1") +
+  scale_y_continuous(limits = ylims, expand = c(0,0))
+
+pdf(file="./fig/sfigs/grid_PCA_w_violins.pdf",
+    width=10, height=6.75)
+plot_grid(
+  plot_grid(PC2_violin, pca_plot, ncol = 2, rel_widths = c(1.5, 4)),
+  plot_grid(NULL, PC1_violin, ncol = 2, rel_widths = c(1.5, 4)),
+  nrow = 2,
+  rel_heights = c(4, 2)
+)
 dev.off()
 

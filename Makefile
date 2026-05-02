@@ -73,8 +73,17 @@ DE := $(foreach n, $(ALL_STEMS), $(addprefix data/DE_results/, $(addprefix $n, _
 DE_dds: $(DE)
 
 ### FIGURES 1 & 2 CYTO GRID ###
+fig/cytokine_grid/correlation_heatmap.pdf: src/cyto_grid/grid_correlation.R data/DE_results/$(GRID1_STEM)_list.Rds
+	Rscript $< -d $(word 2, $^)
+
+fig/cytokine_grid/heatmap_IL4_DEGs_wIFNb.pdf: src/cyto_grid/IL4_DEGs_heatmap.R data/DE_results/$(GRID1_STEM)_list.Rds  $(grid1_de)
+	Rscript $< -f $(GRID1_STEM)
+
 fig/cytokine_grid/indep_DEG_grid.pdf: src/cyto_grid/generateDEGgrid.R $(grid1_de)
 	Rscript $< -f $(GRID1_STEM)
+
+fig/cytokine_grid/grid_PCA.pdf: src/cyto_grid/grid_PCA.R data/DE_results/$(GRID1_STEM)_list.Rds
+	Rscript $< -d $(word 2, $^)
 
 # finding list of common genes across normalized counts so PLS-DA can be applied
 data/PLSDA/model_genes.txt: $(counts)
@@ -98,18 +107,15 @@ data/PLSDA/repol_predictions_summary.csv: fig/cytokine_grid/PLSDA_predict_grid.p
 		make $<; \
 	fi
 
-fig/cytokine_grid/correlation_heatmap.pdf: src/cyto_grid/grid_correlation.R data/DE_results/$(GRID1_STEM)_list.Rds
-	Rscript $< -d $(word 2, $^)
+fig/cytokine_grid/gene_coef_DE_venn.pdf: fig/cytokine_grid/PLSDA_predict_grid.pdf
+	@if test -f $@; then :; else\
+		rm -f $<; \
+		make $<; \
+	fi
 
-fig/cytokine_grid/grid_PCA.pdf: src/cyto_grid/grid_PCA.R data/DE_results/$(GRID1_STEM)_list.Rds
-	Rscript $< -d $(word 2, $^)
+fig1: fig/cytokine_grid/correlation_heatmap.pdf fig/cytokine_grid/heatmap_IL4_DEGs_wIFNb.pdf fig/cytokine_grid/indep_DEG_grid.pdf
 
-fig/cytokine_grid/heatmap_IL4_DEGs_wIFNb.pdf: src/cyto_grid/IL4_DEGs_heatmap.R data/DE_results/$(GRID1_STEM)_list.Rds  $(grid1_de)
-	Rscript $< -f $(GRID1_STEM)
-
-fig1: fig/cytokine_grid/indep_DEG_grid.pdf fig/cytokine_grid/PLSDA_predict_grid.pdf
-
-fig2: fig/cytokine_grid/correlation_heatmap.pdf fig/cytokine_grid/grid_PCA.pdf fig/cytokine_grid/heatmap_IL4_DEGs_wIFNb.pdf
+fig2: fig/cytokine_grid/grid_PCA.pdf fig/cytokine_grid/PLSDA_predict_grid.pdf fig/cytokine_grid/gene_coef_DE_venn.pdf
 
 ### FIGURE 3 TIME CONCENTRATION ###
 
@@ -136,17 +142,18 @@ fig: fig1 fig2 fig3 fig5
 
 ### SUPPLEMENTARY FIGURES ###
 
+fig/sfigs/waffle_IFNb_IL4.pdf: src/sfigs/waffle_plot.R $(grid1_de)
+	Rscript $< -f $(GRID1_STEM) -a "IFNb" -b "IL4"
+
 fig/sfigs/cluster_by_cytokine_DEGs.pdf: src/sfigs/heatmap_clustering.R data/DE_results/$(GRID1_STEM)_list.Rds $(grid1_de)
 	Rscript $< -s $(GRID1_STEM)
 
-fig/sfigs/IL4_DEG_venn.pdf: fig/TBinfection/IFNb_DEG_venn.pdf
+
+fig/sfigs/grid_PCA_w_violins.pdf: fig/cytokine_grid/grid_PCA.pdf
 	@if test -f $@; then :; else\
 		rm -f $<; \
 		make $<; \
 	fi
-
-fig/sfigs/waffle_IFNb_IL4.pdf: src/sfigs/waffle_plot.R $(grid1_de)
-	Rscript $< -f $(GRID1_STEM) -a "IFNb" -b "IL4"
 
 fig/sfigs/PLSDA_allpredict.pdf: fig/cytokine_grid/PLSDA_predict_grid.pdf
 	@if test -f $@; then :; else\
@@ -160,13 +167,17 @@ fig/sfigs/gene_coef_LFC_correlation.pdf: fig/cytokine_grid/PLSDA_predict_grid.pd
 		make $<; \
 	fi
 
-fig/sfigs/gene_coef_DE_venn.pdf: fig/cytokine_grid/PLSDA_predict_grid.pdf
+# TODO: make rule generate predictions
+fig/sfigs/PLSDA_TBinfect_allpredict.pdf: src/tb_infect/PLSDA_TBinfect.R data/PLSDA/250201_TBinfection_pred.csv
+	Rscript $< -p $(word 2, $^)
+
+fig/sfigs/IL4_DEG_venn.pdf: fig/TBinfection/IFNb_DEG_venn.pdf
 	@if test -f $@; then :; else\
 		rm -f $<; \
 		make $<; \
 	fi
 
-sfigs: fig/sfigs/cluster_by_cytokine_DEGs.pdf fig/sfigs/IL4_DEG_venn.pdf fig/sfigs/waffle_IFNb_IL4.pdf fig/sfigs/PLSDA_allpredict.pdf fig/sfigs/gene_coef_LFC_correlation.pdf fig/sfigs/gene_coef_DE_venn.pdf
+sfigs: fig/sfigs/waffle_IFNb_IL4.pdf fig/sfigs/cluster_by_cytokine_DEGs.pdf fig/sfigs/grid_PCA_w_violins.pdf fig/sfigs/PLSDA_allpredict.pdf fig/sfigs/gene_coef_LFC_correlation.pdf fig/sfigs/PLSDA_TBinfect_allpredict.pdf fig/sfigs/IL4_DEG_venn.pdf
 
 ### MISC ####
 

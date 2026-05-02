@@ -79,7 +79,7 @@ def generate_predictions(X, metadata, mask, return_repol=False,
             index=genes,
             columns=classes)
 
-        top_n = 1000
+        top_n = 9889
         top_genes_list = []
 
         for cyto in classes:

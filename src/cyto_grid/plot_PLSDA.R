@@ -51,7 +51,7 @@ for (i in 1:length(conditions)){
   }
 }
 
-col_fun1 = colorRamp2(c(0.1, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8), brewer.pal(9, "OrRd"))
+col_fun1 = colorRamp2(c(0.1, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8), brewer.pal(9, "BuPu"))
 
 pdf(file=glue("./fig/cytokine_grid/PLSDA_predict_grid.pdf"),
     width = 7, height = 5)
@@ -167,10 +167,10 @@ for (i in cytokines) {
                  fill=list(fill=rep(cyto_colors[i],2),alpha=c(0.4, 0.2)),
                  edges=list(col=rep(cyto_colors[i],2), lwd=4))
 }
-pdf(file="./fig/sfigs/gene_coef_LFC_correlation.pdf", width=5, height=7)
-do.call(grid.arrange, c(p, nrow=3))
+pdf(file="./fig/sfigs/gene_coef_LFC_correlation.pdf", width=7, height=5)
+do.call(grid.arrange, c(p, nrow=2))
 dev.off()
 
-pdf(file="./fig/sfigs/gene_coef_DE_venn.pdf", width=6, height=7)
-do.call(grid.arrange, c(q, nrow=3))
+pdf(file="./fig/cytokine_grid/gene_coef_DE_venn.pdf", width=4, height=14)
+do.call(grid.arrange, c(q, nrow=6))
 dev.off()

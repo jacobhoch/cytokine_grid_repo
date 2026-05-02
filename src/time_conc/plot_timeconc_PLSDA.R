@@ -55,7 +55,7 @@ for (i in 1:length(conditions)){
 col_fun1 = colorRamp2(c(0.1, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8), brewer.pal(9, "OrRd"))
 
 pdf(file=glue("./fig/time_conc/PLSDA_predict_grid.pdf"),
-    width = 7, height = 5)
+    width = 5, height = 3)
 ht <- Heatmap(as.matrix(cytoA_grid), col=col_fun1, rect_gp = gpar(col = "black", lwd=2.5),
               cell_fun = function(j, i, x, y, width, height, fill) {
                 # lower triangle
@@ -115,7 +115,7 @@ for (k in 1:length(pred_by_cyto)) {
                           show_row_names = TRUE, show_column_names = TRUE,
                           row_names_side = "left", column_names_rot = 0, column_names_centered = TRUE,
                           width = unit(4, "cm"), height = unit(4, "cm"),
-                          na_col = "grey", column_title = glue("{cyto_names[name]} score"),
+                          na_col = "grey", column_title = glue("{name} score"),
                           heatmap_legend_param = list(title=NULL,
                                                       labels_gp=gpar(fontsize=10),
                                                       legend_height=unit(3,'cm'),

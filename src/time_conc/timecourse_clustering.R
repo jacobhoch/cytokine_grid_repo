@@ -89,6 +89,10 @@ lineplot <- ggplot(PlotAllClusters,aes(variable,value,group=ID,col=Cluster)) +
 cluster_summary <- data.frame(size = PlotCluster$Cluster)
 cluster_summary$size <- factor(cluster_summary$size, levels=c(1, 2, 3, 4))
 
+# printing cluster size
+message("cluster sizes:")
+print(cluster_summary %>% group_by(size) %>% summarize(n = n()))
+
 bar_plot <- ggplot(cluster_summary, aes(y=size, fill=size)) +
   geom_bar() +
   scale_fill_manual(values = my_colors) +

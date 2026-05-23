@@ -1,0 +1,63 @@
+source("./src/utilities.R")
+prepEnv()
+
+atac_libraries <- c("chromVAR", "motifmatchr", "BSgenome.Hsapiens.UCSC.hg38",
+                    "JASPAR2016", "BiocParallel", "TFBSTools", "pheatmap")
+invisible(lapply(atac_libraries, function(pkg) {
+  suppressPackageStartupMessages(library(pkg, character.only = TRUE))
+}))
+
+parser <- ArgumentParser(description="file i/o for oading counts data")
+parser$add_argument('-f', '--filestem', type='character', nargs=1, help='stem where DEG results live')
+
+args        <- parser$parse_args()
+filestem    <- args$f
+
+# TODO: make separate .R file for generating this
+fragment_counts <- readRDS(glue("./data/{filestem}/chromVar_fragment_counts.Rds"))
+
+#revmoing extra reads that 10X gives
+fragment_counts <- keepStandardChromosomes(fragment_counts, pruning.mode="coarse")
+fragment_counts <- addGCBias(fragment_counts, 
+                             genome = BSgenome.Hsapiens.UCSC.hg38)
+
+counts_filtered <- filterSamples(fragment_counts, min_depth = 1500,
+                                 min_in_peaks = 0.15, shiny = FALSE)
+
+counts_filtered <- filterPeaks(counts_filtered, non_overlapping = TRUE)
+motifs <- getJasparMotifs()
+motif_ix <- matchMotifs(motifs, counts_filtered,
+                        genome = BSgenome.Hsapiens.UCSC.hg38)
+
+# computing deviations
+dev <- computeDeviations(object = counts_filtered, 
+                         annotations = motif_ix)
+
+#variability <- computeVariability(dev)
+#plotVariability(variability, use_plotly = T, n=7)
+
+# heatmap
+sample_cor <- getSampleCorrelation(dev, threshold = 5)
+sample_cor <- as.matrix(as.dist(sample_cor))
+diag(sample_cor) <- 1
+
+stims <- unique(sub("\\:.*", "", rownames(sample_cor)))
+simple_sample_cor <- matrix(0, nrow=length(stims), ncol=length(stims))
+colnames(simple_sample_cor) <- stims
+rownames(simple_sample_cor) <- stims
+for (i in stims) {
+  for (j in stims) {
+    simple_sample_cor[i,j] <- mean(sample_cor[grepl(paste0("^",i),rownames(sample_cor)),
+                                              grepl(paste0("^",j),rownames(sample_cor))])
+  }
+}
+names <- c("IFNg_cr_output"="IFNg","IFNb_cr_output"="IFNb","IFNbIL4_cr_output"="IFNb → IL4",
+           "IL4_cr_output" ="IL4","IFNgIL4_cr_output"="IFNg → IL4","unstim_cr_output"="unstim")
+
+pdf(file = glue("./fig/sfigs/ATAC_corr.pdf"),
+    width = 5, height = 5)
+pheatmap(simple_sample_cor,
+         labels_row=names[rownames(simple_sample_cor)],
+         labels_col=names[colnames(simple_sample_cor)],
+         border_color=NA, fontsize = 15)
+dev.off()

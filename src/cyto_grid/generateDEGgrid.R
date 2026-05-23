@@ -16,7 +16,11 @@ getPercentDEGs <- function(cyto_A, cyto_B, filestem) {
                                               !(repol_DEGs_vsNone %in% cytoB_DEGs)]) /
     length(repol_DEGs_vsNone[!(repol_DEGs_vsNone %in% intersect(cytoA_lateDEGs, cytoB_DEGs))])
   
-  return(list(percent_cytoA, percent_cytoB))
+  percent_neither <- length(repol_DEGs_vsNone[!(repol_DEGs_vsNone %in% cytoA_DEGs) &
+                                              !(repol_DEGs_vsNone %in% cytoB_DEGs)]) /
+    length(repol_DEGs_vsNone[!(repol_DEGs_vsNone %in% intersect(cytoA_lateDEGs, cytoB_DEGs))])
+  
+  return(list(percent_cytoA, percent_cytoB, percent_neither))
 }
 
 source("./src/utilities.R")
@@ -35,6 +39,7 @@ cytoA_grid <- data.frame(matrix(nrow = length(cytokines), ncol = length(cytokine
                     row.names = cytokines)
 colnames(cytoA_grid) <- cytokines
 cytoB_grid <- cytoA_grid
+emerg_grid <- cytoA_grid
 
 conditions <- unique(str_split_i(list.files(glue("./data/DE_results/{filestem}")), pattern='_vs_', i=1))
 conditions <- conditions[!grepl("none",conditions)]
@@ -48,6 +53,7 @@ for (i in 1:length(conditions)){
   DEGnumbers <- getPercentDEGs(cyto_A, cyto_B, filestem)
   cytoA_grid[cyto_A, cyto_B] <- DEGnumbers[1]
   cytoB_grid[cyto_A, cyto_B] <- DEGnumbers[2]
+  emerg_grid[cyto_A, cyto_B] <- DEGnumbers[3]
   
 }
 
@@ -97,6 +103,33 @@ lgd = Legend(labels = c("cyto 1","","","    cyto 2"),
                                                  gp = gpar(fill = "white"))),
              ncol=2, gap=unit(3,"mm"))
 draw(ht, heatmap_legend_list = list(lgd), background = "transparent",
+     legend_gap = unit(10, "mm"),
+     padding = unit(c(10, 1, 1, 1), "mm"))
+dev.off()
+
+# emergent DEGs grid
+pdf(file=glue("./fig/sfigs/emergent_DEG_grid.pdf"),
+    width = 7, height = 5)
+ht <- Heatmap(as.matrix(emerg_grid), col=col_fun1, rect_gp = gpar(col = "black", lwd=2.5),
+              cell_fun = function(j, i, x, y, width, height, fill) {
+                if (!is.na(cytoA_grid[i,j])){
+                  grid.text(sprintf("%.2f", emerg_grid[i, j]),
+                            unit.c(x), unit.c(y),
+                            gp = gpar(fontsize = 13, col="black", fontface = "plain"))
+                }},
+              cluster_rows = FALSE, cluster_columns = FALSE, show_heatmap_legend = TRUE,
+              row_title = "context (day 1)", column_title = "cytokine (day 2)",
+              column_title_side = "bottom", width = unit(10, "cm"), height = unit(10, "cm"),
+              row_names_side = "left", na_col = "grey",
+              row_labels = cyto_names[rownames(cytoA_grid)],
+              column_labels = cyto_names[colnames(cytoA_grid)],
+              column_names_rot = 0, column_names_centered = TRUE,
+              heatmap_legend_param = list(title="proportion of\nemergent DEGs",
+                                          title_gp=gpar(fontsize=12),
+                                          labels_gp=gpar(fontsize=10),
+                                          legend_height=unit(3,'cm'),
+                                          legend_width=unit(1,'cm')))
+draw(ht, background = "transparent",
      legend_gap = unit(10, "mm"),
      padding = unit(c(10, 1, 1, 1), "mm"))
 dev.off()

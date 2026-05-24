@@ -2,7 +2,7 @@ source("./src/utilities.R")
 prepEnv()
 
 atac_libraries <- c("chromVAR", "motifmatchr", "BSgenome.Hsapiens.UCSC.hg38",
-                    "JASPAR2016", "BiocParallel", "TFBSTools", "pheatmap")
+                    "JASPAR2016", "BiocParallel", "TFBSTools")
 invisible(lapply(atac_libraries, function(pkg) {
   suppressPackageStartupMessages(library(pkg, character.only = TRUE))
 }))
@@ -39,7 +39,7 @@ dev <- computeDeviations(object = counts_filtered,
 # heatmap
 sample_cor <- getSampleCorrelation(dev, threshold = 5)
 sample_cor <- as.matrix(as.dist(sample_cor))
-diag(sample_cor) <- 1
+diag(sample_cor) <- NA
 
 stims <- unique(sub("\\:.*", "", rownames(sample_cor)))
 simple_sample_cor <- matrix(0, nrow=length(stims), ncol=length(stims))
@@ -55,9 +55,28 @@ names <- c("IFNg_cr_output"="IFNg","IFNb_cr_output"="IFNb","IFNbIL4_cr_output"="
            "IL4_cr_output" ="IL4","IFNgIL4_cr_output"="IFNg → IL4","unstim_cr_output"="unstim")
 
 pdf(file = glue("./fig/sfigs/ATAC_corr.pdf"),
-    width = 5, height = 5)
-pheatmap(simple_sample_cor,
-         labels_row=names[rownames(simple_sample_cor)],
-         labels_col=names[colnames(simple_sample_cor)],
-         border_color=NA, fontsize = 15)
+    width = 7, height = 6)
+ht <- Heatmap(simple_sample_cor, rect_gp = gpar(col = "black", lwd=3),
+              cell_fun = function(j, i, x, y, width, height, fill) {
+                if (!is.na(simple_sample_cor[i,j])){
+                  grid.text(sprintf("%.2f", simple_sample_cor[i, j]),
+                            unit.c(x), unit.c(y),
+                            gp = gpar(fontsize = 13, col="black", fontface = "bold"))
+                }},
+              cluster_rows = TRUE, cluster_columns = TRUE, show_heatmap_legend = TRUE,
+              column_title_side = "bottom", width = unit(10, "cm"), height = unit(10, "cm"),
+              row_names_side = "right", na_col = "grey20",
+              row_labels = names[rownames(simple_sample_cor)],
+              column_labels = names[colnames(simple_sample_cor)],
+              column_names_rot = 30, column_names_centered = FALSE,
+              heatmap_legend_param = list(title="Pearson\ncorrelation",
+                                          title_gp=gpar(fontsize=12),
+                                          labels_gp=gpar(fontsize=10),
+                                          legend_height=unit(3,'cm'),
+                                          legend_width=unit(1,'cm')))
+draw(ht, background = "transparent",
+     legend_gap = unit(10, "mm"),
+     padding = unit(c(10, 1, 1, 1), "mm"))
 dev.off()
+
+

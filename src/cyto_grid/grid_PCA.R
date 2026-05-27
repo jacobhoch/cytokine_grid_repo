@@ -72,19 +72,19 @@ pcaData <- pivot_longer(pcaData,cols=all_of(cols),
 pdf(file="./fig/cytokine_grid/grid_PCA.pdf",
     width=11, height=5)
 ggplot(pcaData) +
-  geom_arc_bar(aes(x0=PC1,y0=PC3,r0=0.3,r=1,amount=amount,
+  geom_arc_bar(aes(x0=PC1,y0=PC2,r0=0.3,r=1,amount=amount,
                    fill=colorby,col=colorby), stat='pie', linewidth=0) +
   coord_equal() +
   theme_classic() +
   scale_fill_manual(name='cytokine 2',values=cyto_colors,
                     labels=cyto_names) +
-  geom_point(aes(x=PC1,y=PC3,color=day_1), size=4) +
+  geom_point(aes(x=PC1,y=PC2,color=day_1), size=4) +
   scale_color_manual(name='cytokine 1',values=cyto_colors,
                      labels=cyto_names) +
   guides(color = guide_legend(override.aes = list(size = 5))) +
   guides(fill = guide_legend(override.aes = list(linetype = rep(1,7)))) +
   xlab(paste0("PC1: ",percentVar[1],"% variance")) +
-  ylab(paste0("PC2: ",percentVar[3],"% variance")) +
+  ylab(paste0("PC2: ",percentVar[2],"% variance")) +
   theme(legend.position = "none")
   
 dev.off()
@@ -100,19 +100,19 @@ xlims <- round(range(pcaData$PC1)/5) * 5 + c(-5,5)
 ylims <- round(range(pcaData$PC3)/5) * 5 + c(-5,5)
 
 pca_plot <- ggplot(pcaData) +
-  geom_arc_bar(aes(x0=PC1,y0=PC3,r0=0.3,r=1.2,amount=amount,
+  geom_arc_bar(aes(x0=PC1,y0=PC2,r0=0.3,r=1.2,amount=amount,
                    fill=colorby,col=colorby), stat='pie', linewidth=0) +
   coord_equal() +
   theme_classic() +
   scale_fill_manual(name='cytokine 2',values=cyto_colors,
                     labels=cyto_names) +
-  geom_point(aes(x=PC1,y=PC3,color=day_1), size=4) +
+  geom_point(aes(x=PC1,y=PC2,color=day_1), size=4) +
   scale_color_manual(name='cytokine 1',values=cyto_colors,
                      labels=cyto_names) +
   guides(color = guide_legend(override.aes = list(size = 5))) +
   guides(fill = guide_legend(override.aes = list(linetype = rep(1,7)))) +
   xlab(paste0("PC1: ",percentVar[1],"% variance")) +
-  ylab(paste0("PC2: ",percentVar[3],"% variance")) +
+  ylab(paste0("PC2: ",percentVar[2],"% variance")) +
   theme(legend.position = "none") +
   scale_x_continuous(limits = xlims, expand = c(0,0)) +
   scale_y_continuous(limits = ylims, expand = c(0,0))
@@ -129,7 +129,7 @@ PC1_violin <- ggplot(pcaData, aes(x=day_1, y=PC1, fill=day_1, color=day_1)) +
   coord_flip() +
   scale_y_continuous(limits = xlims, expand = c(0,0))
 
-PC2_violin <- ggplot(pcaData, aes(x=day_1, y=PC3, fill=day_1, color=day_1)) +
+PC2_violin <- ggplot(pcaData, aes(x=day_1, y=PC2, fill=day_1, color=day_1)) +
   geom_violin(width=1, linewidth=0, alpha=0.5) +
   geom_jitter(height=0.1, width = 0.1, size = 2.5, aes(color=day_2)) +
   scale_fill_manual(values=cyto_colors) +

@@ -54,9 +54,11 @@ for (i in stims) {
 names <- c("IFNg_cr_output"="IFNg","IFNb_cr_output"="IFNb","IFNbIL4_cr_output"="IFNb → IL4",
            "IL4_cr_output" ="IL4","IFNgIL4_cr_output"="IFNg → IL4","unstim_cr_output"="unstim")
 
+col_fun1 = colorRamp2(seq(-9,9,2.25)/9, brewer.pal(9, "PuBuGn"))
+
 pdf(file = glue("./fig/sfigs/ATAC_corr.pdf"),
     width = 7, height = 6)
-ht <- Heatmap(simple_sample_cor, rect_gp = gpar(col = "black", lwd=3),
+ht <- Heatmap(simple_sample_cor, col=col_fun1, rect_gp = gpar(col = "black", lwd=3),
               cell_fun = function(j, i, x, y, width, height, fill) {
                 if (!is.na(simple_sample_cor[i,j])){
                   grid.text(sprintf("%.2f", simple_sample_cor[i, j]),

@@ -29,7 +29,7 @@ pred_by_cyto <- replicate(n=dim(repol_data_summary)[2], expr = {IFNb_grid}, simp
 names(pred_by_cyto) <- colnames(repol_data_summary)
 
 conditions <- unique(unlist(cond_info))
-conditions <- conditions[!grepl("IFNb",conditions)]
+#conditions <- conditions[!grepl("IFNb",conditions)]
 #conditions <- conditions[grepl("none_IFNb",conditions)]
 
 for (i in 1:length(conditions)){
@@ -110,7 +110,7 @@ for (k in 1:length(pred_by_cyto)) {
                           cluster_rows = FALSE, cluster_columns = FALSE, show_heatmap_legend = TRUE,
                           show_row_names = TRUE, show_column_names = TRUE,
                           row_names_side = "left", column_names_rot = 0, column_names_centered = TRUE,
-                          width = unit(2, "cm"), height = unit(3, "cm"),
+                          width = unit(2, "cm"), height = unit(5, "cm"),
                           na_col = "grey", column_title = glue("{name} score"),
                           heatmap_legend_param = list(title=NULL,
                                                       labels_gp=gpar(fontsize=10),
@@ -121,6 +121,6 @@ for (k in 1:length(pred_by_cyto)) {
 }
 
 pdf(file=glue("./fig/sfigs/PLSDA_TBinfect_allpredict.pdf"),
-    width = 7, height = 5.5)
-plot_grid(plotlist = ht_list)
+    width = 6, height = 5)
+plot_grid(plotlist = ht_list[c(1, 2, 5, 7)])
 dev.off()

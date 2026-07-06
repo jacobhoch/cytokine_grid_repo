@@ -22,7 +22,7 @@ repol_data <- cbind(repol_data, cond_info)
 repol_data_summary <- aggregate(x = repol_data[,!(names(repol_data) %in% "condition")],
                                 by = cond_info, FUN=mean) %>%
   column_to_rownames(var = "condition")
-write.csv(repol_data_summary, glue("./data/PLSDA/repol_predictions_summary.csv"))
+write.csv(repol_data_summary, glue("./data/PLSDA/241120_primeseq_pred_summary.csv"))
 
 # create two empty grids to fill in
 names <- unique(unlist(strsplit(rownames(repol_data_summary),"_")))
@@ -51,7 +51,7 @@ for (i in 1:length(conditions)){
   }
 }
 
-col_fun1 = colorRamp2(c(0.1, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8), brewer.pal(9, "BuPu"))
+col_fun1 = colorRamp2(c(0.1, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8), brewer.pal(9, "OrRd"))
 
 pdf(file=glue("./fig/cytokine_grid/PLSDA_predict_grid.pdf"),
     width = 7, height = 5)

@@ -90,16 +90,19 @@ fig/cytokine_grid/grid_PCA.pdf: src/cyto_grid/grid_PCA.R data/DE_results/$(GRID1
 data/PLSDA/model_genes.txt: $(counts)
 	awk -F',' 'FNR==1{next} !seen[FILENAME,$$1]++{count[$$1]++} END{for (k in count) if (count[k]==ARGC-1) {gsub(/"/, "", k); print k}}' $^ | sort > $@
 
-data/PLSDA/repol_predictions.csv: src/cyto_grid/PLSDA.py data/PLSDA/model_genes.txt
-	python3 $< -f data/normalized_counts/$(GRID1_STEM).csv -g $(word 2, $^) -m "all_single_data"
+data/PLSDA/plsda_model.joblib: src/cyto_grid/PLSDA_train.py data/PLSDA/model_genes.txt
+	python3 $< -f data/normalized_counts/$(GRID1_STEM).csv -g $(word 2, $^)
 
-data/PLSDA/top_marker_genes_per_cyto.csv: data/PLSDA/repol_predictions.csv
+data/PLSDA/top_marker_genes_per_cyto.csv: data/PLSDA/plsda_model.joblib
 	@if test -f $@; then :; else\
 		rm -f $<; \
 		make $<; \
 	fi
 
-fig/cytokine_grid/PLSDA_predict_grid.pdf: src/cyto_grid/plot_PLSDA.R data/PLSDA/repol_predictions.csv data/PLSDA/top_marker_genes_per_cyto.csv
+data/PLSDA/$(GRID1_STEM)_pred.csv: src/cyto_grid/PLSDA_predict.py data/PLSDA/plsda_model.joblib
+	python3 $< -f $(GRID1_STEM) -g data/PLSDA/model_genes.txt -m $(word 2, $^)
+
+fig/cytokine_grid/PLSDA_predict_grid.pdf: src/cyto_grid/plot_PLSDA.R data/PLSDA/$(GRID1_STEM)_pred.csv data/PLSDA/top_marker_genes_per_cyto.csv
 	Rscript $< -p $(word 2, $^) -g $(word 3, $^)
 
 data/PLSDA/repol_predictions_summary.csv: fig/cytokine_grid/PLSDA_predict_grid.pdf
@@ -180,7 +183,9 @@ fig/sfigs/ATAC_UMAP.pdf: src/sfigs/atac_QC_UMAP.R data/$(ATAC_STEM)/filtered_pea
 fig/sifgs/ATAC_corr.pdf: src/sfigs/atac_TFcorr.R data/$(ATAC_STEM)/chromVar_fragment_counts.Rds
 	Rscript $< -f $(ATAC_STEM)
 
-# TODO: make rule generate predictions
+data/PLSDA/$(TB_STEM)_pred.csv: src/cyto_grid/PLSDA_predict.py data/PLSDA/plsda_model.joblib
+	python3 $< -f $(TB_STEM) -g data/PLSDA/model_genes.txt -m $(word 2, $^)
+
 fig/sfigs/PLSDA_TBinfect_allpredict.pdf: src/tb_infect/PLSDA_TBinfect.R data/PLSDA/250201_TBinfection_pred.csv
 	Rscript $< -p $(word 2, $^)
 

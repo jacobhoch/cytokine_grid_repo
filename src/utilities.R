@@ -47,7 +47,7 @@ getMinSizes <- function() {
 
 getMainRef <- function() {
   main_refs <- list("241120_primeseq" = c("Stim","none_none"),
-                    "240722_primeseq" = c("Stim","none.none"),
+                    "240722_primeseq" = c("Stim","none_none"),
                     "250201_TBinfection" = c("Stim","none_none"))
 }
 

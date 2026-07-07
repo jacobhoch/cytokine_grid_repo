@@ -28,31 +28,13 @@ raw := $(foreach n, $(ALL_STEMS), $(addprefix data/raw_dds/, $(addprefix $n, .Rd
 raw_dds: $(raw)
 
 ### RUN QC AND COLLAPSE TECHNICAL REPLICATES ###
-data/clean_dds/241120_primeseq.Rds: src/proc/runQC.R data/raw_dds/241120_primeseq.Rds data/241120_primeseq_remove.txt
-	Rscript $< -i $(word 2, $^) -r $(word 3, $^)
-
-data/clean_dds/240722_primeseq.Rds: src/proc/runQC.R data/raw_dds/240722_primeseq.Rds data/240722_primeseq_remove.txt
-	Rscript $< -i $(word 2, $^) -r $(word 3, $^) #sample I messed up
-
-data/clean_dds/250201_TBinfection.Rds: src/proc/runQC.R data/raw_dds/250201_TBinfection.Rds data/250201_TBinfection_remove.txt
+data/clean_dds/%.Rds: src/proc/runQC.R data/raw_dds/%.Rds data/%_remove.txt
 	Rscript $< -i $(word 2, $^) -r $(word 3, $^)
 
 clean := $(foreach n, $(ALL_STEMS), $(addprefix data/clean_dds/, $(addprefix $n, .Rds)))
 clean_dds: $(clean)
 
-data/normalized_counts/$(GRID1_STEM): data/clean_dds/$(GRID1_STEM).Rds
-	@if test -f $@; then :; else\
-		rm -f $<; \
-		make $<; \
-	fi
-
-data/normalized_counts/$(GRID2_STEM): data/clean_dds/$(GRID2_STEM).Rds
-	@if test -f $@; then :; else\
-		rm -f $<; \
-		make $<; \
-	fi
-
-data/normalized_counts/$(TB_STEM): data/clean_dds/$(TB_STEM).Rds
+data/normalized_counts/%.csv: data/clean_dds/%.Rds
 	@if test -f $@; then :; else\
 		rm -f $<; \
 		make $<; \

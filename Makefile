@@ -147,6 +147,12 @@ fig/sfigs/grid_PCA_w_violins.pdf: fig/cytokine_grid/grid_PCA.pdf
 		make $<; \
 	fi
 
+fig/sfigs/grid_PCA_loadings.pdf: fig/cytokine_grid/grid_PCA.pdf
+	@if test -f $@; then :; else\
+		rm -f $<; \
+		make $<; \
+	fi
+
 fig/sfigs/PLSDA_allpredict.pdf: fig/cytokine_grid/PLSDA_predict_grid.pdf
 	@if test -f $@; then :; else\
 		rm -f $<; \
@@ -162,7 +168,7 @@ fig/sfigs/gene_coef_LFC_correlation.pdf: fig/cytokine_grid/PLSDA_predict_grid.pd
 fig/sfigs/ATAC_UMAP.pdf: src/sfigs/atac_QC_UMAP.R data/$(ATAC_STEM)/filtered_peak_bc_matrix.h5 data/$(ATAC_STEM)/singlecell.csv data/$(ATAC_STEM)/fragments.tsv.gz data/$(ATAC_STEM)/fragments.tsv.gz.tbi
 	Rscript $< -f $(ATAC_STEM)
 
-fig/sifgs/ATAC_corr.pdf: src/sfigs/atac_TFcorr.R data/$(ATAC_STEM)/chromVar_fragment_counts.Rds
+fig/sfigs/ATAC_corr.pdf: src/sfigs/atac_TFcorr.R data/$(ATAC_STEM)/chromVar_fragment_counts.Rds
 	Rscript $< -f $(ATAC_STEM)
 
 data/PLSDA/$(TB_STEM)_pred.csv: src/cyto_grid/PLSDA_predict.py data/PLSDA/plsda_model.joblib
@@ -177,7 +183,7 @@ fig/sfigs/IL4_DEG_venn.pdf: fig/TBinfection/IFNb_DEG_venn.pdf
 		make $<; \
 	fi
 
-sfigs: fig/sfigs/waffle_IFNb_IL4.pdf fig/sfigs/emergent_DEG_grid.pdf fig/sfigs/cluster_by_cytokine_DEGs.pdf fig/sfigs/grid_PCA_w_violins.pdf fig/sfigs/PLSDA_allpredict.pdf fig/sfigs/gene_coef_LFC_correlation.pdf fig/sfigs/ATAC_UMAP.pdf fig/sifgs/ATAC_corr.pdf fig/sfigs/PLSDA_TBinfect_allpredict.pdf fig/sfigs/IL4_DEG_venn.pdf
+sfigs: fig/sfigs/waffle_IFNb_IL4.pdf fig/sfigs/emergent_DEG_grid.pdf fig/sfigs/cluster_by_cytokine_DEGs.pdf fig/sfigs/grid_PCA_w_violins.pdf fig/sfigs/grid_PCA_loadings.pdf fig/sfigs/PLSDA_allpredict.pdf fig/sfigs/gene_coef_LFC_correlation.pdf fig/sfigs/ATAC_UMAP.pdf fig/sfigs/ATAC_corr.pdf fig/sfigs/PLSDA_TBinfect_allpredict.pdf fig/sfigs/IL4_DEG_venn.pdf
 
 ### MISC ####
 

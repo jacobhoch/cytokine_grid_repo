@@ -23,6 +23,7 @@ assay(vsd) <- limma::removeBatchEffect(assay(vsd), vsd$Donor)
 rv <- rowVars(assay(vsd)) # calculate the variance for each gene
 select <- order(rv, decreasing=TRUE)[seq_len(min(500, length(rv)))]
 pca <- prcomp(t(assay(vsd)[select,]))
+
 percentVar <- pca$sdev^2 / sum( pca$sdev^2 )
 
 # add the intgroup factors together to create a new grouping factor
@@ -149,3 +150,29 @@ plot_grid(
 )
 dev.off()
 
+### LOADINGS -------------------------------------------------------------------
+loadings <- as.data.frame(pca$rotation)
+loadings <- loadings[!grepl("MT",rownames(loadings)),] #remove mito genes
+loadings <- loadings[!grepl("RP",rownames(loadings)),] #remove mito genes
+loadings <- loadings[!grepl("\\.",rownames(loadings)),] #remove rando genes I don't like
+
+n <- 30 # number of genes to plot
+p <- list()
+for (i in 1:3) {
+  #PC_data <- loadings[order(loadings[,i], decreasing=directions[i]),][1:n,]
+  PC_data <- loadings[order(abs(loadings[,i]), decreasing=T),][1:n,]
+  PC_data$gene <- rownames(PC_data)
+  
+  p[[i]] <- ggplot(PC_data, aes(x=factor(gene, levels=rev(gene)),
+                                y=.data[[names(PC_data)[i]]])) +
+    geom_bar(stat = "identity", fill = "grey80") +
+    coord_flip() +
+    theme_classic() +
+    theme(axis.title.y = element_blank())
+
+}
+
+pdf(file = "./fig/sfigs/grid_PCA_loadings.pdf",
+    width = 7.5, height = 4)
+do.call(grid.arrange, c(p, nrow=1))
+dev.off()

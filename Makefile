@@ -183,10 +183,13 @@ fig/sfigs/IL4_DEG_venn.pdf: fig/TBinfection/IFNb_DEG_venn.pdf
 		make $<; \
 	fi
 
-sfigs: fig/sfigs/waffle_IFNb_IL4.pdf fig/sfigs/emergent_DEG_grid.pdf fig/sfigs/cluster_by_cytokine_DEGs.pdf fig/sfigs/grid_PCA_w_violins.pdf fig/sfigs/grid_PCA_loadings.pdf fig/sfigs/PLSDA_allpredict.pdf fig/sfigs/gene_coef_LFC_correlation.pdf fig/sfigs/ATAC_UMAP.pdf fig/sfigs/ATAC_corr.pdf fig/sfigs/PLSDA_TBinfect_allpredict.pdf fig/sfigs/IL4_DEG_venn.pdf
+sfigs: fig/sfigs/IL4DEG_barplots.pdf fig/sfigs/waffle_IFNb_IL4.pdf fig/sfigs/emergent_DEG_grid.pdf fig/sfigs/cluster_by_cytokine_DEGs.pdf fig/sfigs/grid_PCA_w_violins.pdf fig/sfigs/grid_PCA_loadings.pdf fig/sfigs/PLSDA_allpredict.pdf fig/sfigs/gene_coef_LFC_correlation.pdf fig/sfigs/ATAC_UMAP.pdf fig/sfigs/ATAC_corr.pdf fig/sfigs/PLSDA_TBinfect_allpredict.pdf fig/sfigs/IL4_DEG_venn.pdf
 
 ### MISC ####
 
 # truth tables
 fig/241120_primeseq_truthtable: src/sfigs/DEGtruthtables.R data/DE_results/241120_primeseq/*_full.csv
 	Rscript $< -s "241120_primeseq" -a "IFNb" -b "IL4"
+
+fig/sfigs/IL4DEG_barplots.pdf: src/sfigs/CDG_barplots.R data/DE_results/241120_primeseq_list.Rds
+	Rscript $< -f "241120_primeseq"

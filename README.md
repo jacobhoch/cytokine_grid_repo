@@ -1,6 +1,8 @@
 # Macrophage transcriptional plasticity to cytokines
 This repo contains data and code to recreate cytokine grid analysis
 
+link to [preprint](https://doi.org/10.64898/2026.11.14.765729 "bioRxiv")
+
 ## Requirements
 Python requirements can be installed using:
 ```bash
